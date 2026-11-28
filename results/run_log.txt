@@ -1,0 +1,125 @@
+=== Baseline Validation (No Attack, N=64, Laplacian noise, M=1500) ===
+SNR= -5 dB | Acc: ML=0.965, GLRT=0.852, ALRT=0.905, SPRT=0.965 (E[N_stop]=39.4/41.7)
+SNR=  0 dB | Acc: ML=1.000, GLRT=0.995, ALRT=0.997, SPRT=0.995 (E[N_stop]=11.7/12.1)
+SNR=  5 dB | Acc: ML=1.000, GLRT=1.000, ALRT=1.000, SPRT=0.996 (E[N_stop]=3.9/4.0)
+SNR= 10 dB | Acc: ML=1.000, GLRT=1.000, ALRT=1.000, SPRT=0.998 (E[N_stop]=1.7/1.7)
+SNR= 15 dB | Acc: ML=1.000, GLRT=1.000, ALRT=1.000, SPRT=1.000 (E[N_stop]=1.1/1.1)
+SNR= 20 dB | Acc: ML=1.000, GLRT=1.000, ALRT=1.000, SPRT=1.000 (E[N_stop]=1.0/1.0)
+=== Experiment 1: Sweep N (SNR=5.0 dB, Laplacian noise, eta=0.90) ===
+--- N = 16 ---
+  ML-LRT  : E_min = 0.3242 | ASR = 0.929 | E[N_stop] = 16.0
+  GLRT    : E_min = 0.4014 | ASR = 0.932 | E[N_stop] = 16.0
+  ALRT    : E_min = 0.3845 | ASR = 0.920 | E[N_stop] = 16.0
+  SPRT    : E_min = 0.3324 | ASR = 0.909 | E[N_stop] = 7.2
+--- N = 32 ---
+  ML-LRT  : E_min = 0.2797 | ASR = 0.917 | E[N_stop] = 32.0
+  GLRT    : E_min = 0.3324 | ASR = 0.951 | E[N_stop] = 32.0
+  ALRT    : E_min = 0.3051 | ASR = 0.902 | E[N_stop] = 32.0
+  SPRT    : E_min = 0.3208 | ASR = 0.917 | E[N_stop] = 7.9
+--- N = 64 ---
+  ML-LRT  : E_min = 0.2535 | ASR = 0.927 | E[N_stop] = 64.0
+  GLRT    : E_min = 0.2900 | ASR = 0.931 | E[N_stop] = 64.0
+  ALRT    : E_min = 0.2880 | ASR = 0.931 | E[N_stop] = 64.0
+  SPRT    : E_min = 0.3236 | ASR = 0.917 | E[N_stop] = 8.0
+--- N = 128 ---
+  ML-LRT  : E_min = 0.2347 | ASR = 0.915 | E[N_stop] = 128.0
+  GLRT    : E_min = 0.2663 | ASR = 0.925 | E[N_stop] = 128.0
+  ALRT    : E_min = 0.2688 | ASR = 0.927 | E[N_stop] = 128.0
+  SPRT    : E_min = 0.3240 | ASR = 0.911 | E[N_stop] = 7.9
+--- N = 256 ---
+  ML-LRT  : E_min = 0.2225 | ASR = 0.910 | E[N_stop] = 256.0
+  GLRT    : E_min = 0.2542 | ASR = 0.930 | E[N_stop] = 256.0
+  ALRT    : E_min = 0.2592 | ASR = 0.937 | E[N_stop] = 256.0
+  SPRT    : E_min = 0.3210 | ASR = 0.917 | E[N_stop] = 8.0
+--- N = 512 ---
+  ML-LRT  : E_min = 0.2170 | ASR = 0.928 | E[N_stop] = 512.0
+  GLRT    : E_min = 0.2421 | ASR = 0.927 | E[N_stop] = 512.0
+  ALRT    : E_min = 0.2492 | ASR = 0.929 | E[N_stop] = 512.0
+  SPRT    : E_min = 0.3183 | ASR = 0.919 | E[N_stop] = 8.0
+=== Experiment 2: Sweep SNR (N=64, Laplacian noise, eta=0.90) ===
+--- SNR_nom = -5 dB (gamma_c = 0.8891) ---
+  ML-LRT  : E_min = 0.4603 | ASR = 0.903 | E[N_stop] = 64.0
+  GLRT    : E_min = 0.8184 | ASR = 0.890 | E[N_stop] = 64.0
+  ALRT    : E_min = 0.4799 | ASR = 0.851 | E[N_stop] = 64.0
+  SPRT    : E_min = 0.4761 | ASR = 0.913 | E[N_stop] = 46.7
+--- SNR_nom = 0 dB (gamma_c = 0.5000) ---
+  ML-LRT  : E_min = 0.3264 | ASR = 0.927 | E[N_stop] = 64.0
+  GLRT    : E_min = 0.3741 | ASR = 0.902 | E[N_stop] = 64.0
+  ALRT    : E_min = 0.3645 | ASR = 0.922 | E[N_stop] = 64.0
+  SPRT    : E_min = 0.3483 | ASR = 0.913 | E[N_stop] = 21.9
+--- SNR_nom = 5 dB (gamma_c = 0.2812) ---
+  ML-LRT  : E_min = 0.2549 | ASR = 0.920 | E[N_stop] = 64.0
+  GLRT    : E_min = 0.2894 | ASR = 0.919 | E[N_stop] = 64.0
+  ALRT    : E_min = 0.2775 | ASR = 0.903 | E[N_stop] = 64.0
+  SPRT    : E_min = 0.3313 | ASR = 0.923 | E[N_stop] = 7.6
+--- SNR_nom = 10 dB (gamma_c = 0.1581) ---
+  ML-LRT  : E_min = 0.2083 | ASR = 0.915 | E[N_stop] = 64.0
+  GLRT    : E_min = 0.2380 | ASR = 0.905 | E[N_stop] = 64.0
+  ALRT    : E_min = 0.2369 | ASR = 0.901 | E[N_stop] = 64.0
+  SPRT    : E_min = 0.2691 | ASR = 0.902 | E[N_stop] = 4.1
+--- SNR_nom = 15 dB (gamma_c = 0.0889) ---
+  ML-LRT  : E_min = 0.1698 | ASR = 0.902 | E[N_stop] = 64.0
+  GLRT    : E_min = 0.2179 | ASR = 0.932 | E[N_stop] = 64.0
+  ALRT    : E_min = 0.2137 | ASR = 0.907 | E[N_stop] = 64.0
+  SPRT    : E_min = 0.2316 | ASR = 0.919 | E[N_stop] = 2.9
+--- SNR_nom = 20 dB (gamma_c = 0.0500) ---
+  ML-LRT  : E_min = 0.1513 | ASR = 0.933 | E[N_stop] = 64.0
+  GLRT    : E_min = 0.0170 | ASR = 0.909 | E[N_stop] = 64.0
+  ALRT    : E_min = 0.0173 | ASR = 0.940 | E[N_stop] = 64.0
+  SPRT    : E_min = 0.1832 | ASR = 0.925 | E[N_stop] = 2.6
+=== Second optimization pass for GLRT and ALRT ===
+  Exp1 GLRT N=512: new 0.2435 (ASR 0.925), old 0.2421
+  Exp1 GLRT N=256: new 0.2499 (ASR 0.912), old 0.2542  -> kept new
+  Exp1 GLRT N=128: new 0.2660 (ASR 0.928), old 0.2663  -> kept new
+  Exp1 GLRT N=64: new 0.2815 (ASR 0.909), old 0.2900  -> kept new
+  Exp1 GLRT N=32: new 0.3326 (ASR 0.933), old 0.3324
+  Exp1 GLRT N=16: new 0.4061 (ASR 0.919), old 0.4014
+  Exp1 ALRT N=512: new 0.2477 (ASR 0.913), old 0.2492  -> kept new
+  Exp1 ALRT N=256: new 0.2570 (ASR 0.922), old 0.2592  -> kept new
+  Exp1 ALRT N=128: new 0.2678 (ASR 0.915), old 0.2688  -> kept new
+  Exp1 ALRT N=64: new 0.2766 (ASR 0.904), old 0.2880  -> kept new
+  Exp1 ALRT N=32: new 0.3102 (ASR 0.928), old 0.3051
+  Exp1 ALRT N=16: new 0.3729 (ASR 0.924), old 0.3845  -> kept new
+  Exp2 GLRT SNR=20: new 0.0175 (ASR 0.943), old 0.0170
+  Exp2 GLRT SNR=15: new 0.2185 (ASR 0.931), old 0.2179
+  Exp2 GLRT SNR=10: new 0.2358 (ASR 0.916), old 0.2380  -> kept new
+  Exp2 GLRT SNR=5: new 0.2830 (ASR 0.902), old 0.2894  -> kept new
+  Exp2 GLRT SNR=0: new 0.4121 (ASR 0.941), old 0.3741
+  Exp2 GLRT SNR=-5: new 0.8851 (ASR 0.919), old 0.8184
+  Exp2 ALRT SNR=20: new 0.0175 (ASR 0.904), old 0.0173
+  Exp2 ALRT SNR=15: new 0.2150 (ASR 0.932), old 0.2137
+  Exp2 ALRT SNR=10: new 0.2383 (ASR 0.908), old 0.2369
+  Exp2 ALRT SNR=5: new 0.2930 (ASR 0.947), old 0.2775
+  Exp2 ALRT SNR=0: new 0.3487 (ASR 0.916), old 0.3645  -> kept new
+  Exp2 ALRT SNR=-5: new 0.7834 (ASR 0.905), old 0.4799
+=== Experiment 3: low SNR (-5 dB), sweep N ===
+  GLRT  N=64   : E_min = 0.8603 | ASR = 0.905
+  ALRT  N=64   : E_min = 0.4799 | ASR = 0.851
+  GLRT  N=128  : E_min = 0.6159 | ASR = 0.927
+  ALRT  N=128  : E_min = 0.4535 | ASR = 0.915
+  GLRT  N=256  : E_min = 0.4140 | ASR = 0.909
+  ALRT  N=256  : E_min = 0.3773 | ASR = 0.915
+  GLRT  N=512  : E_min = 0.3590 | ASR = 0.918
+  ALRT  N=512  : E_min = 0.3391 | ASR = 0.903
+=== N -> infinity theory: ML-LRT and SPRT ===
+  SNR =  -5 dB : ML-LRT 0.1849 | SPRT 0.3470
+  SNR =   0 dB : ML-LRT 0.1936 | SPRT 0.3460
+  SNR =   5 dB : ML-LRT 0.1927 | SPRT 0.3238
+  SNR =  10 dB : ML-LRT 0.1762 | SPRT 0.2809
+  SNR =  15 dB : ML-LRT 0.1591 | SPRT 0.2301
+  SNR =  20 dB : ML-LRT 0.1438 | SPRT 0.1849
+=== N -> infinity theory: GLRT ===
+SNR =  -5 dB : upward E = NaN | sym-breaking E = 0.2427 at 0.776+0.439j | rotation E = Inf at NaN+0.000j
+SNR =   0 dB : upward E = NaN | sym-breaking E = 0.2343 at 0.780+0.431j | rotation E = Inf at NaN+0.000j
+SNR =   5 dB : upward E = NaN | sym-breaking E = 0.2178 at 0.788+0.416j | rotation E = Inf at NaN+0.000j
+SNR =  10 dB : upward E = NaN | sym-breaking E = 0.2005 at 0.797+0.399j | rotation E = Inf at NaN+0.000j
+SNR =  15 dB : upward E = NaN | sym-breaking E = 0.1899 at 0.772+0.372j | rotation E = 0.1522 at 0.924+0.383j
+SNR =  20 dB : upward E = NaN | sym-breaking E = 0.1889 at 0.773+0.371j | rotation E = 0.0149 at 0.993+0.122j
+=== N -> infinity theory: ALRT ===
+SNR =  -5 dB : upward E = NaN | sym-breaking E = 0.2226 at 0.641+0.306j | rotation E = Inf at NaN+0.000j
+SNR =   0 dB : upward E = NaN | sym-breaking E = 0.2311 at 0.688+0.366j | rotation E = Inf at NaN+0.000j
+SNR =   5 dB : upward E = NaN | sym-breaking E = 0.2216 at 0.723+0.381j | rotation E = Inf at NaN+0.000j
+SNR =  10 dB : upward E = NaN | sym-breaking E = 0.2021 at 0.895+0.437j | rotation E = Inf at NaN+0.000j
+SNR =  15 dB : upward E = NaN | sym-breaking E = 0.1927 at 0.864+0.417j | rotation E = 0.1522 at 0.924+0.383j
+SNR =  20 dB : upward E = NaN | sym-breaking E = 0.1874 at 0.866+0.412j | rotation E = 0.0149 at 0.993+0.122j
+All experiments completed in 9.0 minutes.
