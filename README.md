@@ -1,6 +1,6 @@
 # Adversarial Perturbation Energy Analysis Against Likelihood-Based AMC Receivers under SαS Noise
 
-This repository contains the MATLAB simulation framework, plotting scripts, IEEE conference report source, and presentation slides for studying the minimum adversarial perturbation energy required to cause targeted BPSK-to-QPSK misclassification across four likelihood-based Automatic Modulation Classification (AMC) receivers under Symmetric Alpha-Stable ($S\alpha S$) impulsive noise.
+This repository contains the MATLAB simulation framework, plotting scripts, IEEE conference report source, and presentation slides for studying the minimum adversarial perturbation energy required to cause targeted BPSK-to-QPSK misclassification across four likelihood-based Automatic Modulation Classification (AMC) receivers under Laplacian noise. (An earlier version of the study used Symmetric Alpha-Stable noise; it is in the repository history, and setting `cfg.alpha_c` in `matlab/config/default_config.m` to a value in (0, 2] switches back to it. `cfg.alpha_c = 0` selects Laplacian noise.)
 
 ## Receivers Evaluated
 1. **ML-LRT**: Fixed-sample Maximum-Likelihood / Likelihood Ratio Test (known parameters).
@@ -10,7 +10,7 @@ This repository contains the MATLAB simulation framework, plotting scripts, IEEE
 
 ## Project Structure
 - `matlab/config/` — Simulation and optimization parameters (`default_config.m`).
-- `matlab/src/` — $S\alpha S$ noise generator/PDF, signal models, four receivers, and perturbation optimizer.
+- `matlab/src/` — noise generator and densities (Laplacian and $S\alpha S$), signal models, four receivers, and perturbation optimizer.
 - `matlab/experiments/` — Baseline validation, $N$-sweep, $\mathrm{SNR}_{\mathrm{nom}}$-sweep, and low-SNR $N$-sweep (Experiment 3) scripts, plus `rerun_fixes.m`.
 - `matlab/theory/` — `run_theory.m`: analytical predictions of $E_{\min}$ (ML-LRT, SPRT, GLRT/ALRT large-$N$ floor) without receiver Monte Carlo.
 - `matlab/plotting/` — Publication-quality MATLAB plotting scripts and `export_tables.m`, which writes the report's table rows to `report/tables/`.

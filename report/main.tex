@@ -15,153 +15,154 @@
 \makeatletter
 \newcommand{\inputrows}[1]{\@@input #1 }
 \makeatother
-\IfFileExists{tables/exp3_rows.tex}%
-  {\newcommand{\expthreerows}{\inputrows{tables/exp3_rows.tex}}}%
-  {\newcommand{\expthreerows}{\multicolumn{4}{c}{\emph{Run \texttt{run\_exp3\_lowsnr\_N} to fill this table.}} \\}}
+
+% Start a new row of author blocks (two authors per row)
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
 
 \begin{document}
 
-\title{Minimum Adversarial Perturbation Energy Against Likelihood-Based Modulation Classifiers Under Symmetric Alpha-Stable Noise}
+\title{Minimum Adversarial Perturbation Energy Against Likelihood-Based Modulation Classifiers Under Laplacian Noise}
 
 \author{
-\IEEEauthorblockN{Team Member 1\IEEEauthorrefmark{1}, Team Member 2\IEEEauthorrefmark{1}, Team Member 3\IEEEauthorrefmark{1}}
-\IEEEauthorblockA{\IEEEauthorrefmark{1}Department / Institution Name (Update before submission)\\
-Email: \{member1, member2, member3\}@institution.edu}
+\IEEEauthorblockN{Prasanna N R}
+\IEEEauthorblockA{Roll No. 2024102056\\
+IIIT Hyderabad\\
+prasanna.r@students.iiit.ac.in}
+\and
+\IEEEauthorblockN{Aryaman Saran}
+\IEEEauthorblockA{Roll No. 2024102027\\
+IIIT Hyderabad\\
+aryaman.saran@students.iiit.ac.in}
+\linebreakand
+\IEEEauthorblockN{Sri Harshit K}
+\IEEEauthorblockA{Roll No. 2024102022\\
+IIIT Hyderabad\\
+Sriharshitk@students.iiit.ac.in}
+\and
+\IEEEauthorblockN{Guru Shwadeep Dornadula}
+\IEEEauthorblockA{Roll No. 2023112020\\
+IIIT Hyderabad\\
+guru.dornadula@research.iiit.ac.in}
 }
 
 \maketitle
 
 \begin{abstract}
-Automatic Modulation Classification (AMC) receivers are vulnerable to adversarial perturbations that cause intentional misclassification. While most prior studies focus on deep-learning classifiers under Gaussian noise, classical likelihood-based receivers operating under impulsive Symmetric Alpha-Stable ($S\alpha S$) noise remain less explored. In this project, we study how much perturbation energy an attacker needs to make a BPSK signal be classified as QPSK at least 90\% of the time. We evaluate four likelihood-based receivers: fixed-sample Maximum-Likelihood LRT (ML-LRT), Generalized LRT (GLRT), Bayesian Average LRT (ALRT), and truncated Sequential Probability Ratio Test (SPRT). Using Monte Carlo optimization in MATLAB with $\alpha_c = 1.5$, we sweep the observation length $N \in \{16, \dots, 512\}$ and nominal scale-based SNR $\mathrm{SNR}_{\mathrm{nom}} \in [-5, 20]$~dB. ML-LRT is the easiest to fool: its minimum energy $E_{\min}$ falls from about $0.37$ at $N=16$ to about $0.23$ at $N=512$. GLRT and ALRT need about 30\%--70\% more energy in the $N$ sweep, and more than twice as much at $20$~dB, because rotating the constellation does not fool them. SPRT stops after about 12 samples at 5~dB, so a longer observation budget does not help the attacker. We also derive simple analytical approximations: they predict the ML-LRT results to within about 4\% on average, explain why the SPRT energy does not depend on $N$, and show that GLRT and ALRT share the same large-$N$ limit. Finally, we show that GLRT and ALRT resist the attack at $-5$~dB only because $N=64$ samples are too few: with more samples, the same kind of attack succeeds.
+Automatic Modulation Classification (AMC) receivers can be fooled by small, deliberately chosen perturbations. Most prior work studies deep-learning classifiers in Gaussian noise; classical likelihood-based receivers in heavier-tailed noise have received less attention. We study how much perturbation energy an attacker needs to make a BPSK signal be classified as QPSK at least 90\% of the time, for four likelihood-based receivers: Maximum-Likelihood LRT (ML-LRT), Generalized LRT (GLRT), Average LRT (ALRT), and a truncated Sequential Probability Ratio Test (SPRT). The channel adds independent Laplacian noise to the in-phase and quadrature components. Using Monte Carlo optimization in MATLAB, we sweep the observation length $N \in \{16,\dots,512\}$ and the SNR from $-5$ to $20$~dB. ML-LRT is the easiest to fool: its minimum energy $E_{\min}$ falls from $0.32$ at $N=16$ to $0.22$ at $N=512$. GLRT and ALRT, which do not know the phase, need 15\%--24\% more energy at $N=16$ but only about 10\%--15\% more for $N \ge 64$. SPRT stops after about 8 samples, so its $E_{\min}$ stays near $0.32$ for every $N$, making it the hardest receiver to fool for $N \ge 64$. At $20$~dB, GLRT and ALRT are fooled by a $7.5^\circ$ rotation costing only $0.017$, because they search only a finite set of phases. We also formulate the minimum-energy problem for each receiver as $N \to \infty$; the theory reproduces the simulated trends, matches the SPRT results within about 5\%, and predicts the phase-grid weakness.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Automatic modulation classification, adversarial perturbation, symmetric alpha-stable noise, likelihood ratio test, GLRT, ALRT, SPRT.
+Automatic modulation classification, adversarial perturbation, Laplacian noise, likelihood ratio test, GLRT, ALRT, SPRT.
 \end{IEEEkeywords}
 
 \section{Introduction}
-Automatic Modulation Classification (AMC) identifies the modulation format of a received signal without prior knowledge of the transmitter's schedule. It is widely used in cognitive radio, spectrum monitoring, and military communications~\cite{dobre2007survey}. Because wireless channels often experience impulsive interference from lightning, switching transients, or uncoordinated users, Symmetric Alpha-Stable ($S\alpha S$) distributions are commonly used to model heavy-tailed noise~\cite{nikias1995signal}.
+Automatic Modulation Classification (AMC) identifies the modulation format of a received signal without prior knowledge of the transmitter. It is used in cognitive radio, spectrum monitoring, and military communications~\cite{dobre2007survey}. Real channels often contain impulsive interference from switching transients, lightning, or other users, which makes the noise heavier-tailed than Gaussian~\cite{nikias1995signal}. We model this with the Laplacian distribution: its tails decay exponentially rather than as $e^{-x^2}$, it has finite variance (so the usual SNR applies), and its likelihoods have a simple closed form.
 
-Recent work has shown that an attacker can add small, carefully chosen perturbations to transmitted symbols to fool modulation classifiers~\cite{sadeghi2019physical}. However, most studies target neural-network classifiers in Gaussian noise. In this project, we ask a fundamental question: \emph{how much perturbation energy is required to fool classical likelihood-based AMC receivers under $S\alpha S$ impulsive noise, and how does this energy depend on the receiver design, observation length, and channel quality?}
+Recent work has shown that small, carefully chosen perturbations can fool modulation classifiers~\cite{sadeghi2019physical}, but mostly for neural networks in Gaussian noise. We ask: \emph{how much perturbation energy is required to fool classical likelihood-based AMC receivers in Laplacian noise, and how does it depend on the receiver, the observation length, and the SNR?}
 
-We focus on a targeted BPSK-to-QPSK attack, where the transmitter sends BPSK symbols and the attacker adds a symbol-dependent offset $(\delta_+, \delta_-)$ to force the receiver to declare QPSK with probability at least $\eta = 0.90$. We compare four receivers:
+We study a targeted BPSK-to-QPSK attack: the transmitter sends BPSK and the attacker adds a symbol-dependent offset $(\delta_+, \delta_-)$ so that the receiver declares QPSK with probability at least $\eta = 0.90$. We compare four receivers:
 \begin{enumerate}
-    \item \textbf{ML-LRT}: Fixed-sample Likelihood Ratio Test with known signal parameters.
-    \item \textbf{GLRT}: Generalized LRT that estimates unknown amplitude and carrier phase.
-    \item \textbf{ALRT}: Bayesian Average LRT that integrates over prior distributions of amplitude and phase.
-    \item \textbf{SPRT}: Truncated Sequential Probability Ratio Test that stops early when enough evidence is collected.
+    \item \textbf{ML-LRT}: fixed-sample likelihood ratio test with known amplitude and phase (the clairvoyant benchmark);
+    \item \textbf{GLRT}: estimates the unknown amplitude and phase by maximum likelihood;
+    \item \textbf{ALRT}: averages the likelihood over prior distributions of amplitude and phase;
+    \item \textbf{SPRT}: sequential test that stops as soon as enough evidence is collected.
 \end{enumerate}
-
-All MATLAB simulation code, optimization scripts, and plotting scripts are publicly available at: \url{https://github.com/azu-dev/SDET_Project}.
+All MATLAB code, results, and plotting scripts are available at \url{https://github.com/azu-dev/SDET_Project}.
 
 \section{Background and Related Work}
-Likelihood-based AMC treats modulation recognition as a statistical hypothesis testing problem~\cite{wei2000maximum}. When all channel and signal parameters are known, the Likelihood Ratio Test (LRT) is optimal in the Neyman--Pearson and Bayesian senses~\cite{poor1994introduction}. When parameters such as carrier phase or amplitude are unknown, two classical extensions are used: the Generalized LRT (GLRT), which substitutes maximum-likelihood estimates of the unknown parameters, and the Average LRT (ALRT), which averages the likelihood over prior distributions~\cite{dobre2007survey}.
-
-Unlike fixed-sample tests, Wald's Sequential Probability Ratio Test (SPRT) evaluates samples one by one and stops as soon as the cumulative log-likelihood ratio crosses an upper or lower threshold~\cite{wald1947sequential}. For heavy-tailed channels, Gaussian assumptions break down; $S\alpha S$ models characterize impulsiveness using the characteristic exponent $\alpha_c \in (0, 2]$ and scale $\gamma_c > 0$~\cite{nikias1995signal}, and samples can be generated exactly using the Chambers--Mallows--Stuck method~\cite{chambers1976method}. While adversarial attacks on deep-learning AMC have been demonstrated~\cite{sadeghi2019physical}, a direct comparison of minimum perturbation energy across ML-LRT, GLRT, ALRT, and SPRT under $S\alpha S$ noise has not been systematically benchmarked.
+Likelihood-based AMC treats modulation recognition as a hypothesis test~\cite{wei2000maximum}. With all parameters known, the likelihood ratio test is optimal~\cite{poor1994introduction}. With unknown parameters, the GLRT substitutes maximum-likelihood estimates and the ALRT averages over priors~\cite{dobre2007survey}. Wald's SPRT processes samples one at a time and stops when the cumulative log-likelihood ratio crosses an upper or lower threshold~\cite{wald1947sequential}. Heavy-tailed noise models are standard for impulsive channels~\cite{nikias1995signal}, and adversarial attacks on deep-learning AMC have been demonstrated~\cite{sadeghi2019physical}. We are not aware of a direct comparison of the minimum attack energy across ML-LRT, GLRT, ALRT and SPRT in heavy-tailed noise.
 
 \section{Methodology}
 
 \subsection{Transmitter and Attacker Model}
-The transmitter sends independent, equally likely BPSK symbols $X_k \in \{-A, +A\}$ with $A = 1$. The competing hypothesis is QPSK with constellation $\mathcal{S}_Q = \{A e^{j(\pi/4 + m\pi/2)}\}_{m=0}^3$. Before the signal enters the channel, the attacker adds a memoryless, symbol-dependent perturbation:
+The transmitter sends independent, equally likely BPSK symbols $X_k \in \{-A, +A\}$ with $A = 1$. The competing hypothesis is QPSK, $\mathcal{S}_Q = \{A e^{j(\pi/4 + m\pi/2)}\}_{m=0}^3$. The attacker adds a memoryless, symbol-dependent perturbation, $X'_k = X_k + \delta_+$ if $X_k = +A$ and $X'_k = X_k + \delta_-$ if $X_k = -A$, with $\delta_\pm \in \mathbb{C}$ (four real variables). The cost is the average energy per symbol,
 \begin{equation}
-X'_k = X_k + \delta(X_k), \quad
-\delta(X_k) =
-\begin{cases}
-\delta_+, & X_k = +A, \\
-\delta_-, & X_k = -A,
-\end{cases}
-\end{equation}
-where $\delta_+, \delta_- \in \mathbb{C}$ give four real optimization variables $\mathbf{d} = [\delta_{+I}, \delta_{+Q}, \delta_{-I}, \delta_{-Q}]^T$. We measure the average perturbation energy per transmitted symbol:
-\begin{equation}
-E_\delta = \frac{1}{2}|\delta_+|^2 + \frac{1}{2}|\delta_-|^2 = \frac{1}{2}\|\mathbf{d}\|_2^2.
+E_\delta = \tfrac{1}{2}|\delta_+|^2 + \tfrac{1}{2}|\delta_-|^2,
 \label{eq:energy}
 \end{equation}
-Using per-symbol energy rather than total block energy allows fair comparisons across different observation lengths $N$.
+which allows fair comparisons across observation lengths $N$.
 
-\subsection{$S\alpha S$ Channel and Nominal SNR}
-The received sample at time $k$ is $Y_k = X'_k + N_k$, where $N_k = N_{I,k} + j N_{Q,k}$ has independent in-phase and quadrature components $N_{I,k}, N_{Q,k} \sim S\alpha_c S(0, \gamma_c)$ with characteristic function $\phi_N(t) = \exp(-\gamma_c^{\alpha_c}|t|^{\alpha_c})$. The complex noise density is $q(n) = f_{\alpha_c,\gamma_c}(n_I) f_{\alpha_c,\gamma_c}(n_Q)$, where $f_{\alpha_c,\gamma_c}$ is evaluated via Fourier-cosine integration and an asymptotic power-law tail for large arguments.
-
-For $\alpha_c < 2$, $S\alpha S$ noise has infinite variance, so standard power-based SNR is undefined. We therefore define a scale-based nominal SNR:
+\subsection{Laplacian Channel and SNR}
+The receiver observes $Y_k = X'_k + W_k$, where $W_k = W_{I,k} + jW_{Q,k}$ has independent Laplacian components with scale $b$,
 \begin{equation}
-\mathrm{SNR}_{\mathrm{nom}} = 10\log_{10}\left(\frac{A^2}{4\gamma_c^2}\right)
-\implies \gamma_c = \frac{A}{2 \cdot 10^{\mathrm{SNR}_{\mathrm{nom}}/20}}.
+f(w) = \frac{1}{2b}e^{-|w|/b}, \qquad q(w) = \frac{1}{4b^2}e^{-(|w_I| + |w_Q|)/b}.
 \end{equation}
-At $\alpha_c = 2$ (Gaussian noise), each real component has variance $2\gamma_c^2$, so the total complex noise variance is $4\gamma_c^2$ and $\mathrm{SNR}_{\mathrm{nom}}$ matches the exact complex SNR.
+Each component has variance $2b^2$, so the complex noise power is $4b^2$ and
+\begin{equation}
+\mathrm{SNR} = 10\log_{10}\frac{A^2}{4b^2} \;\Longrightarrow\; b = \frac{A}{2\cdot 10^{\mathrm{SNR}/20}}.
+\end{equation}
+Taking the logarithm of $q$ shows that the receiver effectively measures \emph{city-block} (L1) distance, $|y_I - s_I| + |y_Q - s_Q|$, between a received sample and a constellation point.
 
 \subsection{Receiver Decision Rules}
-The receiver is unaware of the attack and tests $H_B$ (BPSK) against $H_Q$ (QPSK). For candidate amplitude $A'$ and phase $\phi$, the per-sample likelihoods are
+The receiver does not know about the attack and tests $H_B$ (BPSK) against $H_Q$ (QPSK). For amplitude $A'$ and phase $\phi$,
 \begin{align}
-p_B(y \mid A', \phi) &= \frac{1}{2}\big[q(y - A'e^{j\phi}) + q(y + A'e^{j\phi})\big], \\
-p_Q(y \mid A', \phi) &= \frac{1}{4}\sum_{m=0}^{3} q\big(y - A'e^{j(\phi + \pi/4 + m\pi/2)}\big).
+p_B(y \mid A', \phi) &= \tfrac{1}{2}\big[q(y - A'e^{j\phi}) + q(y + A'e^{j\phi})\big], \\
+p_Q(y \mid A', \phi) &= \tfrac{1}{4}\textstyle\sum_{m=0}^{3} q\big(y - A'e^{j(\phi + \pi/4 + m\pi/2)}\big).
 \end{align}
-Given $N$ observations $\mathbf{Y} = (Y_1, \dots, Y_N)$, the four receivers operate as follows:
 \begin{enumerate}
-    \item \textbf{ML-LRT}: Assumes $A'=A$, $\phi=0$ are known. Computes $L_N = \sum_{k=1}^N \log \frac{p_Q(Y_k \mid A, 0)}{p_B(Y_k \mid A, 0)}$ and declares QPSK if $L_N > 0$.
-    \item \textbf{GLRT}: Treats $\theta = (A', \phi)$ as unknown and maximizes the log-likelihood separately under each hypothesis:
-    \begin{equation}
-    \begin{split}
-    L_{\mathrm{GLRT}} = {}& \max_{\theta} \sum_{k=1}^N \log p_Q(Y_k \mid \theta) \\
-    & - \max_{\theta} \sum_{k=1}^N \log p_B(Y_k \mid \theta).
-    \end{split}
-    \end{equation}
-    \item \textbf{ALRT}: Integrates over a discrete prior on $A'$ and a uniform prior on $\phi$ using log-sum-exp, declaring QPSK if the marginal log-likelihood ratio exceeds $0$.
-    \item \textbf{SPRT}: Accumulates $S_n = \sum_{k=1}^n \log \frac{p_Q(Y_k \mid A, 0)}{p_B(Y_k \mid A, 0)}$ until $S_n \ge B_{\mathrm{th}}$ (QPSK) or $S_n \le A_{\mathrm{th}}$ (BPSK), where $B_{\mathrm{th}} = \log\frac{1-\beta}{\alpha}$ and $A_{\mathrm{th}} = \log\frac{\beta}{1-\alpha}$ with $\alpha = \beta = 0.01$. If neither threshold is crossed by $n = N$, it truncates and declares QPSK if $S_N > 0$.
+    \item \textbf{ML-LRT}: assumes $A' = A$, $\phi = 0$; computes $L_N = \sum_{k=1}^N Z_k$ with $Z_k = \log\frac{p_Q(Y_k)}{p_B(Y_k)}$ and declares QPSK if $L_N > 0$.
+    \item \textbf{GLRT}: maximizes the log-likelihood separately under each hypothesis over a grid of $(A', \phi)$ and compares the two maxima.
+    \item \textbf{ALRT}: averages the likelihood over a discrete prior on $A'$ and a uniform prior on $\phi$ (log-sum-exp) and compares the two averages.
+    \item \textbf{SPRT}: accumulates $S_n = \sum_{k=1}^n Z_k$ until $S_n \ge \log\frac{1-\beta}{\alpha}$ (QPSK) or $S_n \le \log\frac{\beta}{1-\alpha}$ (BPSK), with $\alpha = \beta = 0.01$, i.e.\ thresholds $\pm 4.595$. If neither is crossed by $n = N$, it declares QPSK if $S_N > 0$.
 \end{enumerate}
 
 \subsection{Minimum-Energy Optimization}
-For each receiver $i$, we solve:
+For each receiver we solve
 \begin{equation}
 \begin{aligned}
-E_{\min,i} = \min_{\delta_+, \delta_-}\ & E_\delta \\
-\text{s.t.}\ & P(\text{Receiver } i \text{ declares QPSK} \mid H_B, \delta_\pm) \ge \eta,
+E_{\min} = \min_{\delta_+, \delta_-}\ & E_\delta \\
+\text{s.t.}\ & \mathrm{ASR} = P(\text{QPSK declared} \mid H_B, \delta_\pm) \ge \eta,
 \end{aligned}
+\label{eq:opt}
 \end{equation}
-with target Attack Success Rate (ASR) $\eta = 0.90$. The ASR constraint is non-convex and can even decrease when the perturbation grows, so we use a multi-stage solver with Common Random Numbers (CRN):
+with $\eta = 0.90$. The ASR has no formula; it is measured by simulating the receiver. Because the ASR can even decrease when the perturbation grows, we use a multi-stage search with Common Random Numbers (CRN):
 \begin{enumerate}
-    \item a radial scan over the full range $0$ to $6A$, followed by bisection, along six canonical directions (antipodal rotations and symmetry-breaking shifts) plus the solutions found at neighbouring $N$ or SNR values;
-    \item 4D Nelder--Mead refinement (\texttt{fminsearch}) and a final radial polish;
-    \item verification on an independent batch of $M_{\mathrm{eval}} = 1500$ trials;
-    \item if the verified ASR is below $\eta$, the perturbation is enlarged along the same direction until it reaches $\eta + 0.02$ on that batch, and is then verified again on a second fresh batch.
+    \item a radial scan from $0$ to $6A$ followed by bisection, along several directions (antipodal rotations, symmetry-breaking shifts, and solutions at neighbouring settings);
+    \item 4D Nelder--Mead refinement (\texttt{fminsearch}) and a radial polish;
+    \item verification on $M_{\mathrm{eval}} = 1500$ fresh trials;
+    \item if the verified ASR is below $\eta$, the perturbation is enlarged and verified again on a second fresh batch.
 \end{enumerate}
-If no direction reaches the target anywhere in the search range, we report the point as infeasible.
+Because GLRT and ALRT have several local minima, all their points are optimized a second time from the best neighbouring solutions, and the lowest verified energy is kept.
 
 \section{Experimental Setup}
-All simulations were implemented in MATLAB R2026a with nominal amplitude $A = 1$, impulsiveness $\alpha_c = 1.5$, and target ASR $\eta = 0.90$. For GLRT, we search $A' \in [0.7, 1.3]$ (5 points) and 12 phase points (exploiting BPSK $\pi$-symmetry and QPSK $\pi/2$-symmetry). For ALRT, we use $A' \in \{0.8, 1.0, 1.2\}$ with prior weights $\{0.25, 0.50, 0.25\}$ and uniform phase quadrature. Optimization uses $M_{\mathrm{opt}} = 300$ CRN trials, and final verification uses $M_{\mathrm{eval}} = 1500$ independent trials.
+All simulations use MATLAB R2025a with $A = 1$ and $\eta = 0.90$. GLRT searches $A' \in \{0.70, 0.85, 1.00, 1.15, 1.30\}$, 12 BPSK phases over $[0, \pi)$ and 8 QPSK phases over $[0, \pi/2)$. ALRT uses $A' \in \{0.8, 1.0, 1.2\}$ with prior weights $\{0.25, 0.50, 0.25\}$ and the same phases. Optimization uses $M_{\mathrm{opt}} = 300$ CRN trials; verification uses $M_{\mathrm{eval}} = 1500$ independent trials.
 
-\textbf{Monte Carlo accuracy.} An ASR estimated from $M$ independent trials has standard error $\sqrt{\eta(1-\eta)/M} \approx 0.008$ for $M = 1500$, so a verified ASR of, say, $0.895$ cannot be told apart from the $0.90$ target. Also, Experiment~1 at $N=64$ and Experiment~2 at $5$~dB are the same setting run with different random seeds. Their $E_{\min}$ values differ by a few percent (Tables~\ref{tab:exp1} and~\ref{tab:exp2}), so we treat differences of less than about 5\% between neighbouring points as noise.
+\textbf{Monte Carlo accuracy.} A verified ASR from 1500 trials has standard error $\sqrt{\eta(1-\eta)/1500} \approx 0.008$, so values such as $0.89$ are consistent with the $0.90$ target. Experiment~1 at $N = 64$ and Experiment~2 at $5$~dB are the same setting run with different seeds; their $E_{\min}$ values agree within 2.5\% (Tables~\ref{tab:exp1} and~\ref{tab:exp2}).
 
 We run four evaluations:
 \begin{itemize}
-    \item \textbf{Baseline Validation}: Clean (unattacked) accuracy and false-alarm rate at $N = 64$ across $\mathrm{SNR}_{\mathrm{nom}} \in \{-5, 0, 5, 10, 15, 20\}$~dB.
-    \item \textbf{Experiment 1 ($N$ Sweep)}: Fix $\mathrm{SNR}_{\mathrm{nom}} = 5$~dB and sweep $N \in \{16, 32, 64, 128, 256, 512\}$.
-    \item \textbf{Experiment 2 ($\mathrm{SNR}_{\mathrm{nom}}$ Sweep)}: Fix $N = 64$ and sweep $\mathrm{SNR}_{\mathrm{nom}} \in \{-5, 0, 5, 10, 15, 20\}$~dB.
-    \item \textbf{Experiment 3 (Low SNR, More Data)}: Fix $\mathrm{SNR}_{\mathrm{nom}} = -5$~dB and run GLRT and ALRT with $N \in \{64, 128, 256\}$.
+    \item \textbf{Baseline}: clean accuracy and false-alarm rate at $N = 64$, $\mathrm{SNR} \in \{-5, 0, 5, 10, 15, 20\}$~dB.
+    \item \textbf{Experiment 1}: $\mathrm{SNR} = 5$~dB, $N \in \{16, 32, 64, 128, 256, 512\}$.
+    \item \textbf{Experiment 2}: $N = 64$, $\mathrm{SNR} \in \{-5, 0, 5, 10, 15, 20\}$~dB.
+    \item \textbf{Experiment 3}: GLRT and ALRT at $-5$~dB with $N \in \{64, 128, 256, 512\}$.
 \end{itemize}
 
 \section{Results and Analysis}
 
 \subsection{Baseline Validation (No Attack)}
-Fig.~\ref{fig:baseline} shows the clean classification accuracy and BPSK-to-QPSK false-alarm rate without an attack. For $\mathrm{SNR}_{\mathrm{nom}} \ge 5$~dB, all four receivers achieve $99.6\%$--$100.0\%$ accuracy with near-zero false alarms. At $-5$~dB, ML-LRT and SPRT achieve $82.7\%$ accuracy, whereas GLRT ($63.5\%$) and ALRT ($72.5\%$) lose accuracy because estimating or marginalizing unknown $(A, \phi)$ in heavy noise introduces extra uncertainty. Under clean signals, SPRT's average stopping length $E[N_{\mathrm{stop}}]$ drops rapidly from $62.9$ samples at $-5$~dB to $6.3$ at $5$~dB and $1.1$ at $20$~dB.
+Fig.~\ref{fig:baseline} confirms that all four receivers work correctly without an attack. From $0$~dB upward every receiver is at least 99.5\% accurate with false alarms of at most 0.6\%. At $-5$~dB, ML-LRT and SPRT reach 96.5\%, ALRT 90.5\% and GLRT 85.2\%; the receivers that must estimate the phase lose accuracy first. Without an attack, SPRT stops after about 40 samples at $-5$~dB, 12 at $0$~dB, 4 at $5$~dB, and 1 at $15$--$20$~dB.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{fig1_baseline_validation.pdf}
-    \caption{Baseline receiver performance without an attack ($N=64$, $\alpha_c=1.5$): overall classification accuracy (left) and BPSK-to-QPSK false-alarm rate (right).}
+    \caption{Baseline performance without an attack ($N = 64$, Laplacian noise): classification accuracy (left) and BPSK-to-QPSK false-alarm rate (right).}
     \label{fig:baseline}
 \end{figure}
 
 \subsection{Experiment 1: Effect of Observation Length $N$}
-Table~\ref{tab:exp1} and Fig.~\ref{fig:exp1_N} summarize $E_{\min}$ as $N$ increases from $16$ to $512$ at $\mathrm{SNR}_{\mathrm{nom}} = 5$~dB. Three clear trends emerge:
-\begin{enumerate}
-    \item \textbf{ML-LRT is the easiest to fool}: $E_{\min}$ decreases steadily from about $0.37$ ($N=16$) to about $0.23$ ($N=512$). With more samples, even a small per-symbol shift accumulates enough positive log-likelihood evidence to cross $L_N > 0$ reliably. Section~\ref{sec:theory} shows that $E_{\min}$ approaches a floor at the rate $1/\sqrt{N}$.
-    \item \textbf{GLRT and ALRT require higher energy}: At $N=16$ they need roughly $50\%$--$70\%$ more energy than ML-LRT. At large $N$ their two curves merge, roughly $30\%$--$40\%$ above ML-LRT. Section~\ref{sec:theory} shows that this is expected: both receivers have the same large-$N$ limit.
-    \item \textbf{SPRT plateaus early}: $E_{\min}$ for SPRT stays nearly flat for $N \ge 32$; the small ups and downs are within the Monte Carlo noise. As shown in Fig.~\ref{fig:sprt_nstop}, SPRT's average stopping length under attack stays at about 11--12 samples regardless of the maximum budget $N$, so extra samples beyond $N=32$ are rarely used.
-\end{enumerate}
+Table~\ref{tab:exp1} and Fig.~\ref{fig:exp1_N} show:
+\begin{itemize}
+    \item \textbf{ML-LRT is the easiest to fool}: $E_{\min}$ falls from $0.324$ ($N = 16$) to $0.217$ ($N = 512$). With more samples, even a small shift per symbol accumulates enough evidence for QPSK.
+    \item \textbf{GLRT and ALRT need somewhat more}: $24\%$ and $15\%$ more than ML-LRT at $N = 16$, but only $9\%$--$16\%$ more for $N \ge 64$, where their curves lie on top of each other. Section~\ref{sec:theory} explains why both have the same large-$N$ limit.
+    \item \textbf{SPRT stays flat}: $E_{\min}$ stays between $0.318$ and $0.332$ for every $N$, because SPRT stops after only 7--8 samples under attack (Fig.~\ref{fig:sprt_nstop}). For $N \ge 64$, SPRT is the hardest receiver to fool.
+\end{itemize}
 
 \begin{table}[t]
 \centering
 \small\setlength{\tabcolsep}{3.5pt}
-\caption{Minimum Perturbation Energy $E_{\min}$ and Verified ASR vs. $N$ ($\mathrm{SNR}_{\mathrm{nom}} = 5$~dB, $\alpha_c = 1.5$)}
+\caption{Minimum Energy $E_{\min}$ and Verified ASR vs. $N$ ($\mathrm{SNR} = 5$~dB)}
 \label{tab:exp1}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
@@ -177,32 +178,33 @@ Receiver & 16 & 32 & 64 & 128 & 256 & 512 \\
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{fig2_emin_vs_N.pdf}
-    \caption{Minimum perturbation energy $E_{\min}$ versus observation length $N$ at $\mathrm{SNR}_{\mathrm{nom}} = 5$~dB ($\alpha_c = 1.5$, $\eta = 0.90$).}
+    \caption{Minimum perturbation energy versus observation length $N$ at $5$~dB.}
     \label{fig:exp1_N}
 \end{figure}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{fig3_sprt_nstop_vs_N.pdf}
-    \caption{SPRT average stopping length $E[N_{\mathrm{stop}}]$ under optimal attack versus maximum observation budget $N$.}
+    \caption{SPRT average stopping length under the optimal attack versus the maximum observation budget $N$.}
     \label{fig:sprt_nstop}
 \end{figure}
 
-\subsection{Experiment 2: Effect of Nominal SNR}
-Table~\ref{tab:exp2} and Fig.~\ref{fig:exp2_snr} show $E_{\min}$ across $\mathrm{SNR}_{\mathrm{nom}} \in [-5, 20]$~dB at $N=64$. As SNR increases, noise scale $\gamma_c$ shrinks, making the likelihood peaks sharper and reducing the perturbation energy needed to move BPSK symbols into QPSK decision regions:
+\subsection{Experiment 2: Effect of SNR}
+Table~\ref{tab:exp2} and Fig.~\ref{fig:exp2_snr} show:
 \begin{itemize}
-    \item \textbf{ML-LRT and SPRT}: $E_{\min}$ drops steadily from about $0.7$ at $-5$~dB to about $0.12$ (ML-LRT) and $0.16$ (SPRT) at $20$~dB. SPRT's $E[N_{\mathrm{stop}}]$ falls from about $62$ samples at $-5$~dB to about $4$ at $15$--$20$~dB. At $-5$~dB SPRT almost never stops early, so it behaves like ML-LRT and needs about the same energy.
-    \item \textbf{GLRT and ALRT}: For $\mathrm{SNR}_{\mathrm{nom}} \ge 0$~dB they always need more energy than ML-LRT and SPRT; at $20$~dB they need more than twice as much as ML-LRT. At $-5$~dB with $N=64$, no perturbation found by our search reaches 90\% ASR against them. This is not because two clusters can never imitate QPSK. The attack still gives the QPSK model a small advantage in every sample, but $64$ noisy samples are not enough to reveal it reliably (Section~\ref{sec:theory}). Experiment~3 confirms this.
+    \item \textbf{ML-LRT and SPRT}: $E_{\min}$ falls steadily from $0.46$ and $0.48$ at $-5$~dB to $0.15$ and $0.18$ at $20$~dB. At $-5$~dB SPRT is usually cut off at $N$ (average stopping length $47$ of $64$), so it behaves like ML-LRT and needs about the same energy.
+    \item \textbf{GLRT and ALRT}: from $0$ to $15$~dB they need 7\%--28\% more energy than ML-LRT; at $-5$~dB, where estimating the phase is hardest, they need $1.6$--$1.8$ times as much. Every receiver can be fooled at every SNR with $N = 64$.
+    \item \textbf{Phase-grid weakness at $20$~dB}: GLRT and ALRT drop to $E_{\min} = 0.017$. The cheapest attack is a plain rotation of about $7.5^\circ$, which lies halfway between two BPSK phase guesses ($0^\circ$ and $15^\circ$) but only $3.75^\circ$ from a QPSK guess. Its energy, $(2\sin 3.75^\circ)^2 = 0.017$, matches the simulation. The trick needs the noise to be small enough to reveal a few degrees of mismatch, so it appears only at the highest SNR; ML-LRT, which knows the phase, is not affected.
 \end{itemize}
 
 \begin{table}[t]
 \centering
 \small\setlength{\tabcolsep}{3.5pt}
-\caption{Minimum Perturbation Energy $E_{\min}$ and Verified ASR vs. $\mathrm{SNR}_{\mathrm{nom}}$ ($N=64$, $\alpha_c = 1.5$)}
+\caption{Minimum Energy $E_{\min}$ and Verified ASR vs. SNR ($N = 64$)}
 \label{tab:exp2}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-& \multicolumn{6}{c}{$\mathrm{SNR}_{\mathrm{nom}}$ (dB)} \\
+& \multicolumn{6}{c}{SNR (dB)} \\
 \cmidrule(l){2-7}
 Receiver & $-5$ & $0$ & $5$ & $10$ & $15$ & $20$ \\
 \midrule
@@ -214,107 +216,106 @@ Receiver & $-5$ & $0$ & $5$ & $10$ & $15$ & $20$ \\
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{fig4_emin_vs_snr.pdf}
-    \caption{Minimum perturbation energy $E_{\min}$ versus nominal SNR at $N = 64$ ($\alpha_c = 1.5$, $\eta = 0.90$). No feasible attack against GLRT or ALRT was found at $-5$~dB with $N=64$ (see Experiment~3).}
+    \caption{Minimum perturbation energy versus SNR at $N = 64$.}
     \label{fig:exp2_snr}
 \end{figure}
 
 \subsection{Experiment 3: Low SNR with More Samples}
-Table~\ref{tab:exp3} repeats the optimization against GLRT and ALRT at $-5$~dB for larger $N$. % CHECK: update this paragraph after running run_exp3_lowsnr_N
-With $N=64$, the best attack found stays well below the $0.90$ target. As $N$ grows, the best achievable ASR rises, and at $N=256$ both receivers can be fooled. So the infeasible cells in Table~\ref{tab:exp2} mean ``the attacker needs more data'', not ``the attack is impossible''.
+At $-5$~dB, GLRT and ALRT are the most expensive receivers to attack. Table~\ref{tab:exp3} shows that more samples make the attack much cheaper: as $N$ grows from $64$ to $512$, $E_{\min}$ falls from $0.86$ to $0.36$ for GLRT and from $0.74$ to $0.34$ for ALRT. Low SNR slows the attacker down, but more data compensates.
 
 \begin{table}[t]
 \centering
-\caption{GLRT and ALRT at $\mathrm{SNR}_{\mathrm{nom}} = -5$~dB: $E_{\min}$ (Verified ASR) vs. $N$. ``Infeas.'' shows the best ASR found.}
+\small\setlength{\tabcolsep}{4pt}
+\caption{GLRT and ALRT at $-5$~dB: $E_{\min}$ (Verified ASR) vs. $N$}
 \label{tab:exp3}
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Receiver & $N=64$ & $N=128$ & $N=256$ \\
+Receiver & $N=64$ & $N=128$ & $N=256$ & $N=512$ \\
 \midrule
-\expthreerows
+\inputrows{tables/exp3_rows.tex}
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Optimal Perturbation Geometry}
-Fig.~\ref{fig:constellation} reveals \emph{why} GLRT and ALRT require more energy than ML-LRT. To fool ML-LRT (which assumes $\phi = 0$), the attacker simply rotates $+A$ toward $Ae^{j\pi/4}$ and $-A$ toward $Ae^{-j3\pi/4}$ (an antipodal rotation). However, GLRT and ALRT are invariant to global phase rotations: an antipodal pair at any angle still fits BPSK perfectly. Therefore, to fool GLRT and ALRT, the attacker must break antipodal symmetry by shifting both $+A$ and $-A$ upward in quadrature ($+Q$), forcing the two clusters to resemble adjacent QPSK symbols rather than rotated BPSK. Adjacent QPSK symbols are $90^\circ$ apart, and an upward shift of size $q$ places the two points $2\arctan(A/q)$ apart, which equals $90^\circ$ exactly at $q = A$. Pushing further brings the points closer together again, so the signal looks less like QPSK. This is why the ASR against GLRT and ALRT can fall when the perturbation grows.
+Fig.~\ref{fig:constellation} shows the optimal perturbations at $5$~dB. ML-LRT assumes $\phi = 0$, so the attacker rotates the antipodal pair by about $30^\circ$ toward the QPSK diagonals and pulls it slightly inward, to $\pm(0.80 + 0.47j)$. GLRT and ALRT search over the phase, so a rotated pair still fits BPSK; the attacker must break the antipodal symmetry instead, moving both symbols up and inward to about $\pm 0.78 + 0.48j$, so that the pair resembles two neighbouring QPSK points.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=0.92\columnwidth]{fig5_constellation_attack.pdf}
-    \caption{Optimal perturbation geometry at $N=64$, $\mathrm{SNR}_{\mathrm{nom}}=5$~dB. ML-LRT is fooled by antipodal rotation, whereas GLRT requires symmetry-breaking quadrature shifts.}
+    \caption{Optimal perturbation geometry at $N = 64$, $5$~dB. ML-LRT is fooled by rotating the antipodal pair; GLRT requires a symmetry-breaking shift that moves both symbols up and inward.}
     \label{fig:constellation}
 \end{figure}
 
-\section{Analytical Approximations}
+\section{Theory: Minimum Energy as $N \to \infty$}
 \label{sec:theory}
-The main trends above can be explained with a few simple formulas. Here we state the results and compare them with the simulations; the derivations are in the Appendix. Let $c = A + \delta_+$ be the point to which the attacker moves the $+A$ symbol (the $-A$ symbol is moved to $-c$), and let
-\begin{equation}
-Z = \log\frac{p_Q(c + W)}{p_B(c + W)}
-\end{equation}
-be the evidence for QPSK carried by one received sample, with mean $\mu(c)$ and standard deviation $\sigma(c)$. For $\alpha_c = 1.5$ these have no closed form, but they are simple averages over the noise that can be computed without simulating any receiver (\texttt{matlab/theory/run\_theory.m}).
+The simulations measure the ASR in~\eqref{eq:opt} by running the receivers. Here we replace that constraint with explicit conditions that hold as $N \to \infty$, giving one optimization problem per receiver (derivations in the Appendix). Let the attack move $+A$ to $c$ and $-A$ to $-c$, and let $\mu_L(c)$ and $V_L(c)$ be the mean and variance of the per-sample evidence $Z = \log\frac{p_Q(c+W)}{p_B(c+W)}$; with Laplacian noise these are sums of one-dimensional integrals.
+\begin{itemize}
+    \item \textbf{ML-LRT}: $\min |c - A|^2$ s.t.\ $\mu_L(c) \ge 0$ (on average, each sample must favour QPSK).
+    \item \textbf{SPRT} (no cut-off, Wald's approximation): $\min |c - A|^2$ s.t.\ $2\mu_L(c)/V_L(c) \ge \ln 9/\ln 99 = 0.478$. This condition does not involve $N$.
+    \item \textbf{GLRT}: $\min E_\delta$ s.t.\ $D_B^* - D_Q^* \ge 0$, where $D_H^*$ is the Kullback--Leibler divergence from the attacked signal to the best-fitting model of hypothesis $H$ on the receiver's grid.
+    \item \textbf{ALRT}: the same problem on ALRT's grid; the prior weights drop out as $N \to \infty$.
+\end{itemize}
+For GLRT and ALRT we take the cheaper of two attack families: symmetry-breaking ($\pm A \to \pm a + j\nu$) and antipodal rotation ($\pm A \to \pm c$).
 
-\subsection{ML-LRT}
-Even though the noise has infinite variance, $Z$ is bounded, so the sum of $N$ samples is close to Gaussian and the attack succeeds with probability $\Phi(\sqrt{N}\,\mu/\sigma)$. This gives
-\begin{equation}
-E_{\min} \approx \min_c\, |c - A|^2 \quad \text{s.t.} \quad \frac{\mu(c)}{\sigma(c)} \ge \frac{\Phi^{-1}(\eta)}{\sqrt{N}}.
-\label{eq:ml_theory}
-\end{equation}
-As $N$ grows the condition approaches $\mu(c) \ge 0$: on average, the perturbed signal must look more like QPSK than like BPSK. Near that limit, $E_{\min}(N) \approx E_\infty + b/\sqrt{N}$, which is the shape of the ML-LRT curve in Fig.~\ref{fig:exp1_N}. Table~\ref{tab:theory} shows that~\eqref{eq:ml_theory} predicts the simulated values within 8\%, and about 4\% on average. The predictions are slightly below the simulations, as expected, because the optimizer aims for an ASR of $0.915$ rather than $0.90$ to leave a safety margin.
-
-\subsection{SPRT}
-Using Wald's approximations~\cite{wald1947sequential}, SPRT stops at the QPSK threshold with probability about $u/(1+u)$, where $u = \exp(2b\mu/\sigma^2)$ and $b = \log\frac{1-\beta}{\alpha}$. The 90\% target therefore requires
-\begin{equation}
-\frac{2\mu(c)}{\sigma^2(c)} \ge \frac{\ln\big(\eta/(1-\eta)\big)}{b} \approx 0.48.
-\end{equation}
-This condition does not contain $N$ at all, which is why SPRT's $E_{\min}$ stays flat in Experiment~1. The prediction holds when SPRT usually stops well before $N$: for $\mathrm{SNR}_{\mathrm{nom}} \ge 0$~dB it is within about 13\% of the simulations (Table~\ref{tab:theory}). At $-5$~dB, Wald's formula says about 280 samples would be needed, far more than $N=64$, so SPRT is cut off at $N$ and behaves like ML-LRT instead, as seen in Table~\ref{tab:exp2}.
-
-\subsection{GLRT and ALRT}
-These statistics contain a maximum or an average over $(A', \phi)$, so they are not a simple sum, and we do not derive their finite-$N$ curves. For large $N$, however, both approach the same limit: the attack succeeds when the perturbed signal is closer, in Kullback--Leibler divergence, to the best-fitting QPSK model than to the best-fitting BPSK model. So GLRT and ALRT share one energy floor. At $5$~dB this floor is $0.279$ for GLRT and $0.280$ for ALRT (upward-shift attack), just below their simulated values at $N=512$. This explains why the two curves merge in Fig.~\ref{fig:exp1_N}.
-
-\subsection{Samples Needed at Low SNR}
-The same Gaussian argument says an attack with per-sample advantage $\mu$ and spread $\sigma$ needs roughly $N \gtrsim \big(\Phi^{-1}(\eta)\,\sigma/\mu\big)^2$ samples. At $-5$~dB, an upward shift of $q = A$ gives the GLRT a large-$N$ advantage of only about $0.05$ per sample, in log-likelihood units ($0.001$ for $q=0.6A$ and $0.011$ for $q=1.4A$). It is positive, so the attack must succeed once $N$ is large enough, but $64$ samples are too few; Experiment~3 shows the same thing in simulation.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig6_emin_inf_vs_snr.pdf}
+    \caption{Theory: minimum attack energy as $N \to \infty$ versus SNR for the four receivers (Laplacian noise).}
+    \label{fig:theory}
+\end{figure}
 
 \begin{table}[t]
 \centering
 \small\setlength{\tabcolsep}{3.5pt}
-\caption{Analytical predictions of $E_{\min}$ (compare with Tables~\ref{tab:exp1} and~\ref{tab:exp2})}
+\caption{Theory ($N \to \infty$) vs.\ Simulation}
 \label{tab:theory}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-\multicolumn{7}{@{}l}{\emph{$N$ sweep at $5$~dB}} \\
- & $N=16$ & $32$ & $64$ & $128$ & $256$ & $512$ \\
-ML-LRT & 0.357 & 0.308 & 0.276 & 0.253 & 0.238 & 0.227 \\
+& \multicolumn{6}{c}{SNR (dB)} \\
+\cmidrule(l){2-7}
+ & $-5$ & $0$ & $5$ & $10$ & $15$ & $20$ \\
 \midrule
-\multicolumn{7}{@{}l}{\emph{SNR sweep at $N=64$}} \\
- & $-5$~dB & $0$ & $5$ & $10$ & $15$ & $20$ \\
-ML-LRT & 0.660 & 0.361 & 0.276 & 0.216 & 0.173 & 0.125 \\
-SPRT (Wald) & 0.275$^\dagger$ & 0.342 & 0.351 & 0.302 & 0.234 & 0.154 \\
+ML-LRT theory & 0.185 & 0.194 & 0.193 & 0.176 & 0.159 & 0.144 \\
+GLRT theory & 0.243 & 0.234 & 0.218 & 0.201 & 0.152 & 0.015 \\
+ALRT theory & 0.223 & 0.231 & 0.222 & 0.202 & 0.152 & 0.015 \\
+SPRT theory & 0.347 & 0.346 & 0.324 & 0.281 & 0.230 & 0.185 \\
+SPRT sim.\ ($N{=}64$) & 0.476 & 0.348 & 0.331 & 0.269 & 0.232 & 0.183 \\
 \bottomrule
-\multicolumn{7}{@{}l}{\footnotesize $^\dagger$SPRT is cut off at $N=64$ here and behaves like ML-LRT.}
 \end{tabular}
 \end{table}
 
-\section{Discussion and Inferences}
-Our experiments and analysis lead to five main inferences:
+Fig.~\ref{fig:theory} and Table~\ref{tab:theory} show four results:
 \begin{enumerate}
-    \item \textbf{Phase/amplitude uncertainty acts as a natural defense}: Because GLRT and ALRT optimize or integrate over unknown $(A, \phi)$, a simple phase rotation does not fool them. The attacker must break the antipodal symmetry instead, which costs about 30\%--70\% more energy in the $N$ sweep and more than twice as much at $20$~dB.
-    \item \textbf{Sequential testing limits the attacker's $N$-advantage}: Against fixed-sample ML-LRT, larger $N$ helps the attacker lower $E_{\min}$. Against SPRT, early stopping ($\approx 12$ samples at $5$~dB) removes this advantage, and Wald's approximation shows why: the success condition for SPRT does not depend on $N$.
-    \item \textbf{At low SNR the attacker needs more data, not a different attack}: At $-5$~dB, GLRT and ALRT cannot be fooled with $N=64$ samples, but the same type of attack succeeds when $N$ is larger. Low SNR slows the attack down rather than making it impossible.
-    \item \textbf{Simple theory captures the main trends}: A Gaussian approximation predicts the ML-LRT results within 8\% (about 4\% on average), and the large-$N$ analysis explains why GLRT and ALRT converge to the same energy. A designer can therefore estimate the cost of an attack without running long simulations.
-    \item \textbf{Small differences are not meaningful}: Monte Carlo uncertainty in $E_{\min}$ is a few percent, so the small dip of SPRT at $N=32$ and the ordering of GLRT and ALRT at large $N$ should not be interpreted.
+    \item \textbf{The floors lie below the simulations, as they must.} At $5$~dB the simulated $E_{\min}$ at $N = 512$ is $0.217$ (ML-LRT), $0.242$ (GLRT) and $0.248$ (ALRT), just above the floors $0.193$, $0.218$ and $0.222$.
+    \item \textbf{GLRT and ALRT have almost identical floors}, which explains why their simulated curves coincide for large $N$.
+    \item \textbf{SPRT theory matches the simulation} within 5\% from $0$ to $20$~dB, and it predicts the flat $N$-dependence in Experiment~1 ($0.324$ versus $0.318$--$0.332$). At $-5$~dB SPRT is usually cut off at $N = 64$, so the no-cut-off theory does not apply there.
+    \item \textbf{The theory predicts the phase-grid weakness}: the rotation attack becomes the cheapest from $15$~dB ($0.152$) and costs only $0.015$ at $20$~dB, close to the simulated $0.017$. At $15$~dB the per-sample advantage of the rotation is small, so $N = 64$ is not enough to exploit it, which is why the simulation shows the drop only at $20$~dB.
+\end{enumerate}
+
+\section{Discussion and Inferences}
+\begin{enumerate}
+    \item \textbf{Phase uncertainty gives only modest protection.} Because GLRT and ALRT search over the phase, a rotation does not fool them and the attacker must break the antipodal symmetry. This costs 15\%--24\% more energy at $N = 16$ but only 9\%--16\% more for $N \ge 64$; the protection is larger only at very low SNR.
+    \item \textbf{Sequential testing removes the attacker's $N$-advantage.} SPRT stops after about 8 samples, so its $E_{\min}$ does not decrease with $N$, and for $N \ge 64$ it is the hardest receiver to fool. Wald's approximation explains this: the success condition contains no $N$.
+    \item \textbf{Low SNR slows the attack but does not stop it.} At $-5$~dB GLRT and ALRT need $0.74$--$0.86$ with $N = 64$, but less than half of that with $N = 512$.
+    \item \textbf{Implementation details create weaknesses.} A GLRT or ALRT that tests only 12 phases can be fooled at high SNR by a rotation that falls between its guesses, at less than a tenth of the energy of any other attack. Laplacian likelihoods penalize even a few degrees of mismatch sharply, which makes this weakness severe. A finer phase grid, or a local refinement of the best phase, is a cheap defence.
+    \item \textbf{Simple theory explains the trends.} The $N \to \infty$ problems bound the simulated energies from below, explain the coinciding GLRT/ALRT curves and the flat SPRT curve, and predict the rotation attack.
+    \item \textbf{Small differences are not meaningful.} Monte Carlo uncertainty in $E_{\min}$ is a few percent, so the ordering of GLRT and ALRT for $N \ge 64$ should not be interpreted.
 \end{enumerate}
 
 \section{Conclusion and Future Work}
-We developed a complete MATLAB framework to find the minimum adversarial perturbation energy required to cause BPSK-to-QPSK misclassification across ML-LRT, GLRT, ALRT, and SPRT receivers under $S\alpha S$ impulsive noise. We showed that ML-LRT is most vulnerable, GLRT and ALRT gain robustness from phase invariance, and SPRT prevents attackers from benefiting from large sample budgets due to early stopping. Simple analytical approximations explain these trends, and show that the apparent infeasibility at low SNR is a lack of samples rather than a limit of the attack. Future work will extend this framework to varying impulsiveness $\alpha_c \in (1, 2]$, higher-order modulations (16-QAM/64-QAM), and sequence-level (non-memoryless) perturbations that populate all four QPSK points.
+We built a MATLAB framework that finds the minimum perturbation energy needed to make BPSK be classified as QPSK with at least 90\% probability, for ML-LRT, GLRT, ALRT and SPRT receivers in Laplacian noise. ML-LRT is the most vulnerable receiver; GLRT and ALRT gain modest robustness from searching over the phase, mainly when few samples are available; and SPRT's early stopping prevents the attacker from benefiting from long observations, making it the hardest receiver to fool for $N \ge 64$. At high SNR, the finite phase grid of GLRT and ALRT is a serious weakness. An $N \to \infty$ formulation of each receiver's minimum-energy problem reproduces these trends. Future work includes other noise models, finer or adaptive phase search, higher-order modulations (16-QAM/64-QAM), and attacks that use all four QPSK points.
 
 \section*{Contribution and AI Usage Declaration}
 \textbf{Individual Contributions:}
 \begin{itemize}
-    \item \textbf{Team Member 1}: $S\alpha S$ channel modeling, Chambers--Mallows--Stuck generator, PDF lookup table, and ML-LRT/SPRT implementation.
-    \item \textbf{Team Member 2}: GLRT and ALRT receiver implementation, baseline validation, and minimum-energy optimization solver.
-    \item \textbf{Team Member 3}: Experiment sweeps, MATLAB plotting scripts, result analysis, IEEE report, and presentation slides.
+    \item \textbf{Prasanna N R}: (update before submission)
+    \item \textbf{Aryaman Saran}: (update before submission)
+    \item \textbf{Sri Harshit K}: (update before submission)
+    \item \textbf{Guru Shwadeep Dornadula}: (update before submission)
 \end{itemize}
-\textbf{AI Usage Declaration:} AI assistance (ChatGPT and Antigravity) was used to help structure the mathematical problem formulation, scaffold and debug the MATLAB simulation and plotting scripts, and draft and format the IEEE LaTeX report and presentation slides. Claude (Anthropic) was used to independently re-check the simulation results with a separate implementation, to find and fix issues in the optimizer (search range, verification step, and rerun script), to derive the analytical approximations in Section~\ref{sec:theory} and the Appendix, and to edit the report text. All simulation results were executed and verified locally in MATLAB R2026a.
+
+\textbf{AI Usage Declaration:} AI assistance (ChatGPT and Antigravity) was used to help structure the problem formulation, scaffold and debug the MATLAB simulation and plotting scripts, and draft and format the report and slides. Claude (Anthropic) was used to independently re-check the simulation results, fix issues in the optimizer, adapt the code to Laplacian noise, derive and implement the $N \to \infty$ optimization problems, and edit the report text. All simulation results were executed and verified locally in MATLAB R2025a.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
@@ -322,46 +323,26 @@ We developed a complete MATLAB framework to find the minimum adversarial perturb
 \appendices
 \section{Derivations}
 
-\subsection{Reducing the Attack to One Complex Number}
-With $A' = A$ and $\phi = 0$, both $p_B$ and $p_Q$ are unchanged under $y \to -y$ and $y \to \bar{y}$, because BPSK lies on the real axis, QPSK lies at $\pm 45^\circ$ and $\pm 135^\circ$, and the noise is symmetric in I and Q separately. So if $+A$ is moved to $c$ and $-A$ is moved to $-c$ (or $-\bar{c}$), every sample $Z_k$ has the same distribution whichever symbol was sent. Our optimizer converged approximately to this structure in every ML-LRT run, so we restrict to it: $E_\delta = |c - A|^2$, and the $Z_k$ are independent copies of $Z(c) = \log\big(p_Q(c+W)/p_B(c+W)\big)$. Since everything depends only on $c/\gamma_c$ and $A/\gamma_c$, $E_{\min}/A^2$ depends only on $N$ and $\mathrm{SNR}_{\mathrm{nom}}$.
-
-\subsection{Why the Gaussian Approximation Is Valid}
-For large $|x|$, the $S\alpha S$ density behaves like $f(x) \approx C_\alpha \gamma_c^{\alpha_c} |x|^{-(\alpha_c+1)}$ with $C_\alpha = \Gamma(\alpha_c+1)\sin(\pi\alpha_c/2)/\pi$. When a received sample is far from all constellation points in one coordinate, every constellation likelihood shares the same factor in that coordinate, so $p_Q/p_B$ stays between two positive constants. Hence $Z$ is bounded, it has a finite mean $\mu$ and variance $\sigma^2$ even though the noise does not, and by the central limit theorem
+\subsection{Per-Sample Evidence Under Laplacian Noise}
+With $a = A/\sqrt{2}$ and $S_d(x) = e^{-|x-d|/b} + e^{-|x+d|/b}$, the likelihoods with known $A$ and $\phi = 0$ factorize: $p_B(y) = \frac{1}{8b^2}e^{-|y_Q|/b}S_A(y_I)$ and $p_Q(y) = \frac{1}{16b^2}S_a(y_I)S_a(y_Q)$. Hence
 \begin{equation}
-P(L_N > 0) \approx \Phi\!\left(\sqrt{N}\,\frac{\mu(c)}{\sigma(c)}\right).
+Z = -\ln 2 + \underbrace{\ln\frac{S_a(y_I)}{S_A(y_I)}}_{g_I(y_I)} + \underbrace{\ln S_a(y_Q) + \frac{|y_Q|}{b}}_{g_Q(y_Q)}.
 \end{equation}
+For $|y_I| > A$, $g_I = \ln\frac{\cosh(a/b)}{\cosh(A/b)}$ is constant, and for $|y_Q| > a$, $g_Q = \ln(2\cosh(a/b))$ is constant, so $Z$ is bounded. Because the I and Q noise are independent, $\mu_L = -\ln 2 + \mathbb{E}g_I + \mathbb{E}g_Q$ and $V_L = \mathrm{Var}\,g_I + \mathrm{Var}\,g_Q$ are sums of one-dimensional integrals against the Laplacian density. The attack $\pm A \to \pm c$ gives the same distribution of $Z$ for both symbols, since $Z(-y) = Z(y)$.
 
 \subsection{ML-LRT}
-Requiring this probability to be at least $\eta$ gives~\eqref{eq:ml_theory}. The mean has a simple meaning:
-\begin{equation}
-\mu(c) = D_{\mathrm{KL}}(P_c \,\|\, P_B) - D_{\mathrm{KL}}(P_c \,\|\, P_Q),
-\end{equation}
-where $P_c$ is the distribution of $c + W$, and $P_B$, $P_Q$ have densities $p_B$, $p_Q$. As $N \to \infty$ the attacker only needs $\mu(c) \ge 0$, giving the floor $E_\infty = \min |c-A|^2$ subject to $\mu(c) = 0$. Near the optimal boundary point, $\mu$ grows roughly linearly with the distance $d$ moved beyond the boundary, $\mu \approx \|\nabla\mu\|\, d$. The required distance is $d \approx \Phi^{-1}(\eta)\,\sigma_\infty / (\|\nabla\mu\| \sqrt{N})$, so
-\begin{equation}
-E_{\min}(N) \approx \big(\sqrt{E_\infty} + d\big)^2 \approx E_\infty + \frac{2\sqrt{E_\infty}\,\Phi^{-1}(\eta)\,\sigma_\infty}{\|\nabla\mu\|\,\sqrt{N}}.
-\end{equation}
+$L_N$ is a sum of $N$ independent copies of the bounded variable $Z$, so by the central limit theorem $\mathrm{ASR} \approx \Phi(\sqrt{N}\mu_L/\sqrt{V_L})$, and $\mathrm{ASR} \ge \eta$ becomes $\mu_L/\sqrt{V_L} \ge \Phi^{-1}(\eta)/\sqrt{N}$. As $N \to \infty$ the right-hand side vanishes, giving $\mu_L(c) \ge 0$. Equivalently, $\mu_L = D_{\mathrm{KL}}(P_c \| P_B) - D_{\mathrm{KL}}(P_c \| P_Q)$: the attacked signal must be closer to QPSK than to BPSK.
 
 \subsection{SPRT}
-Let the SPRT thresholds be $-b$ and $b$, and let $h \ne 0$ solve $\mathbb{E}[e^{hZ}] = 1$. Wald's approximation gives the probability of stopping at the upper (QPSK) threshold as
-\begin{equation}
-P_{\text{QPSK}} \approx \frac{1 - e^{-hb}}{e^{hb} - e^{-hb}}.
-\end{equation}
-If $Z$ is approximately Gaussian, $h = -2\mu/\sigma^2$. Writing $u = e^{2b\mu/\sigma^2}$, this becomes $P_{\text{QPSK}} \approx u/(1+u)$, and $P_{\text{QPSK}} \ge \eta$ is equivalent to $2\mu/\sigma^2 \ge \ln\big(\eta/(1-\eta)\big)/b$. Wald's identity, $\mathbb{E}[S_{N_{\mathrm{stop}}}] = \mu\, \mathbb{E}[N_{\mathrm{stop}}]$, gives $\mathbb{E}[N_{\mathrm{stop}}] \approx (2\eta - 1)\, b / \mu$. Both formulas ignore how far the sum jumps past the threshold and the cut-off at $N$, so the stopping-time formula is only a rough guide.
+Let $h \ne 0$ solve $\mathbb{E}[e^{hZ}] = 1$. Wald's approximation gives $P(\text{upper threshold first}) \approx (1 - e^{-hB})/(e^{hB} - e^{-hB})$ for thresholds $\pm B$. Approximating $Z$ as Gaussian gives $h \approx -2\mu_L/V_L$; with $u = e^{2B\mu_L/V_L}$ the probability becomes $u/(1+u)$, and $u/(1+u) \ge \eta$ is $2\mu_L/V_L \ge \ln\frac{\eta}{1-\eta}/B$. With $\eta = 0.9$ and $B = \ln 99$ the bound is $0.478$. Wald's identity gives the stopping time $\mathbb{E}[\tau] \approx (2\eta - 1)B/\mu_L$. These ignore the overshoot past the thresholds and the cut-off at $N$.
 
-\subsection{GLRT and ALRT for Large $N$}
-Divide both statistics by $N$. By the law of large numbers, applied to each of the finitely many grid points $\theta = (A', \phi)$, $\frac1N \sum_k \log p_H(Y_k \mid \theta) \to \mathbb{E}\log p_H(Y \mid \theta)$, so
-\begin{equation}
-\tfrac1N L_{\mathrm{GLRT}} \to \max_\theta \mathbb{E}\log p_Q(Y \mid \theta) - \max_\theta \mathbb{E}\log p_B(Y \mid \theta).
-\end{equation}
-For ALRT, $\frac1N \log \sum_\theta w_\theta \exp\big(\sum_k \log p_H(Y_k \mid \theta)\big)$ has the same limit, because the largest term in the sum dominates and the prior weights only add a term of order $1/N$. So both receivers declare QPSK for large $N$ exactly when $\min_\theta D_{\mathrm{KL}}(P \,\|\, P_{Q,\theta}) < \min_\theta D_{\mathrm{KL}}(P \,\|\, P_{B,\theta})$, where $P$ is the distribution of the perturbed received signal. The finite-$N$ corrections depend on the maximum of many correlated sums (GLRT) and on how sharply the likelihood peaks (ALRT), and we leave them to simulation.
+\subsection{GLRT and ALRT}
+For each grid point $\theta$, the law of large numbers gives $\frac{1}{N}\sum_k \log p_H(Y_k \mid \theta) \to \mathbb{E}_P\log p_H(Y \mid \theta)$, so $\frac{1}{N}L_{\mathrm{GLRT}} \to \max_\theta \mathbb{E}_P\log p_Q - \max_\theta \mathbb{E}_P\log p_B = D_B^* - D_Q^*$; the entropy of $P$ cancels. For ALRT, $\max_\theta(\ell_\theta + \log\pi_\theta) \le \log\sum_\theta \pi_\theta e^{\ell_\theta} \le \max_\theta \ell_\theta$, so ALRT differs from the grid-GLRT statistic by at most $\log(1/\pi_{\min}) \approx 3.9$, which vanishes after dividing by $N$: the same condition holds on ALRT's grid. For the symmetry-breaking family $\pm A \to \pm a + j\nu$, the attacked density is $P(y) = \frac{1}{8b^2}e^{-|y_Q - \nu|/b}[e^{-|y_I - a|/b} + e^{-|y_I + a|/b}]$ with energy $(A - a)^2 + \nu^2$; for the rotation family it is $\frac12 q(y - c) + \frac12 q(y + c)$ with energy $|c - A|^2$.
 
-\subsection{Samples Needed at Low SNR}
-From $\Phi(\sqrt{N}\,\mu/\sigma) \ge \eta$, the attack needs $N \gtrsim \big(\Phi^{-1}(\eta)\,\sigma/\mu\big)^2$. For GLRT and ALRT, $\mu$ is replaced by the large-$N$ gap above. If the best gap is positive, the attack becomes feasible for large enough $N$; only a negative best gap would make it infeasible for every $N$.
-
-\subsection{High-SNR Limit of ML-LRT}
-As $\gamma_c \to 0$, a coordinate of the received sample that matches a constellation coordinate exactly gives a likelihood factor of order $1/\gamma_c$, while every other coordinate gives a factor of order $\gamma_c^{\alpha_c}$. Because I and Q are independent, the attacker only needs to match one QPSK coordinate: setting $\mathrm{Re}\,c = A/\sqrt{2}$ while keeping $\mathrm{Im}\,c$ away from zero makes QPSK win, which suggests $E_{\min} \to (1 - 1/\sqrt{2})^2 A^2 \approx 0.086$. This is a limiting argument rather than a proof, but it matches the trend in Table~\ref{tab:exp2}: the simulated $20$~dB solution already has $\mathrm{Re}\,c \approx 0.74$.
+\subsection{Rotation Attack at High SNR}
+A rotation by $\psi$ costs $|e^{j\psi} - 1|^2 = (2\sin(\psi/2))^2$. With $\psi = 7.5^\circ$, the nearest BPSK guess is $7.5^\circ$ away and the nearest QPSK guess $3.75^\circ$ away, a city-block distance difference of about $0.066$. Per sample this favours QPSK by roughly $0.066/b - \ln 2$, which is positive only when $b$ is small: about $+0.63$ at $20$~dB, $+0.05$ at $15$~dB and negative at $10$~dB.
 
 \subsection{Numerical Evaluation}
-$\mu$ and $\sigma$ are computed by averaging $Z$ over 30{,}000 noise samples, for 25 directions and 50 radii of $c - A$; the constraint is then solved along each direction by linear interpolation (\texttt{run\_theory.m}).
+One-dimensional integrals use a 40{,}001-point grid over $\pm 40b$; the KL conditions use a $400 \times 400$ grid in the $(y_I, y_Q)$ plane, with the log-likelihood of every grid hypothesis precomputed once per SNR. Minimum energies are found by scanning push directions and bisecting along each (\texttt{matlab/theory/run\_theory\_ninf.m}).
 
 \end{document}
