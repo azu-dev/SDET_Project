@@ -1,37 +1,55 @@
-# Adversarial Perturbation Energy Analysis Against Likelihood-Based AMC Receivers under SαS Noise
+# Minimum Adversarial Perturbation Energy Against Likelihood-Based AMC Receivers under Laplacian Noise
 
-This repository contains the MATLAB simulation framework, plotting scripts, IEEE conference report source, and presentation slides for studying the minimum adversarial perturbation energy required to cause targeted BPSK-to-QPSK misclassification across four likelihood-based Automatic Modulation Classification (AMC) receivers under Laplacian noise. (An earlier version of the study used Symmetric Alpha-Stable noise; it is in the repository history, and setting `cfg.alpha_c` in `matlab/config/default_config.m` to a value in (0, 2] switches back to it. `cfg.alpha_c = 0` selects Laplacian noise.)
+This repository contains the MATLAB code, results, IEEE-format report and slides for our SDET project. We find the smallest perturbation energy an attacker needs to make a BPSK signal be classified as QPSK at least 90% of the time, for four likelihood-based Automatic Modulation Classification (AMC) receivers, with independent Laplacian noise on the in-phase and quadrature components.
 
-## Receivers Evaluated
-1. **ML-LRT**: Fixed-sample Maximum-Likelihood / Likelihood Ratio Test (known parameters).
-2. **GLRT**: Generalized Likelihood Ratio Test (unknown amplitude $A$ and carrier phase $\phi$).
-3. **ALRT**: Bayesian / Average Likelihood Ratio Test (integrates over priors on $A$ and $\phi$).
-4. **SPRT**: Truncated Sequential Probability Ratio Test (variable stopping length $N_{\text{stop}} \le N_{\max}$).
+- **Report:** [`report/SDET_Report.pdf`](report/SDET_Report.pdf) (LaTeX source: `report/main.tex`)
+- **Slides:** [`slides/SDET_Presentation.pdf`](slides/SDET_Presentation.pdf)
 
-## Project Structure
-- `matlab/config/` — Simulation and optimization parameters (`default_config.m`).
-- `matlab/src/` — noise generator and densities (Laplacian and $S\alpha S$), signal models, four receivers, and perturbation optimizer.
-- `matlab/experiments/` — Baseline validation, $N$-sweep, $\mathrm{SNR}_{\mathrm{nom}}$-sweep, and low-SNR $N$-sweep (Experiment 3) scripts, plus `rerun_fixes.m`.
-- `matlab/theory/` — `run_theory.m`: analytical predictions of $E_{\min}$ (ML-LRT, SPRT, GLRT/ALRT large-$N$ floor) without receiver Monte Carlo.
-- `matlab/plotting/` — Publication-quality MATLAB plotting scripts and `export_tables.m`, which writes the report's table rows to `report/tables/`.
-- `results/` — Saved `.mat` experiment outputs and exported `.png`/`.pdf` figures.
-- `report/` — IEEE Conference template LaTeX report (`main.tex`, `references.bib`).
-- `slides/` — Presentation slide deck (`SDET_Presentation.pdf`).
+## Receivers
+1. **ML-LRT**: fixed-sample likelihood ratio test with known amplitude and phase.
+2. **GLRT**: generalized likelihood ratio test (maximizes over unknown amplitude and phase on a grid).
+3. **ALRT**: average likelihood ratio test (averages over priors on amplitude and phase).
+4. **SPRT**: truncated sequential probability ratio test (stops early when the evidence is strong enough).
 
-## How to Run (MATLAB)
+## Repository layout
+| Folder | Contents |
+|---|---|
+| `matlab/config/` | All parameters (`default_config.m`) |
+| `matlab/src/` | Noise generator and densities, signal models, the four receivers, and the minimum-energy optimizer |
+| `matlab/experiments/` | Baseline validation, Experiment 1 (N sweep), Experiment 2 (SNR sweep), Experiment 3 (low SNR, larger N), second optimization pass for GLRT/ALRT, and the master script |
+| `matlab/theory/` | Minimum-energy problems as N → ∞ for all four receivers (`run_theory_ninf.m`, uses `glrt_laplace_floor.m`); `sprt_laplace_theory.m` is a standalone SPRT version |
+| `matlab/plotting/` | Figure scripts and `export_tables.m` (writes the report's table rows to `report/tables/`) |
+| `results/` | Saved results (`.mat`), the run log (`run_log.txt`), and all figures (`figures/`) |
+| `report/` | IEEE conference report (`main.tex`, `references.bib`, compiled `SDET_Report.pdf`) |
+| `slides/` | Slide deck (`SDET_Presentation.pdf`) and the Python script that builds it |
+| `Guidelines/` | Course submission guidelines and IEEE template |
+
+## How to run (MATLAB)
 ```matlab
 cd matlab
 startup
-run_all_experiments   % Baseline validation, Experiment 1 (N sweep), Experiment 2 (SNR sweep), Experiment 3 (low SNR, larger N)
-run_theory            % Analytical predictions (saved to ../results/theory.mat)
-plot_all_figures      % Figures in ../results/figures/ and table rows in ../report/tables/
+run_all_experiments
 ```
+This single command runs every experiment and the N → ∞ theory, saves everything to `results/` (with a full log in `results/run_log.txt`), and then produces all figures in `results/figures/` and the table rows in `report/tables/`. It takes about 10 minutes on a laptop. To redraw the figures from saved results only, run `plot_all_figures`.
 
-### Updating existing results
-`rerun_fixes.m` re-optimizes only the points in the saved results that need it (verified ASR below the target, an old "not found" placeholder, or an energy spike above both neighbours), using fresh seeds and the fixed optimizer. Run it, then `run_exp3_lowsnr_N` and `plot_all_figures`, and recompile the report.
+| Figure | Content |
+|---|---|
+| `fig1_baseline_validation` | Accuracy and false-alarm rate without an attack |
+| `fig2_emin_vs_N` | Minimum energy vs. observation length N (5 dB) |
+| `fig3_sprt_nstop_vs_N` | SPRT average stopping length under attack |
+| `fig4_emin_vs_snr` | Minimum energy vs. SNR (N = 64) |
+| `fig5_constellation_attack` | Optimal perturbation geometry |
+| `fig6_emin_inf_vs_snr` | Theory: minimum energy as N → ∞ vs. SNR |
 
-### Optimizer notes
-- The radial scan covers the full range 0 to 6A (an earlier version capped it at 2.5A).
-- Solutions at neighbouring sweep points are used as extra starting directions.
-- If the independent check falls below the target ASR, the perturbation is enlarged along the same direction and re-verified on a second fresh batch.
-- Points where no feasible perturbation is found are stored with `feasible = false` and `E_min = NaN`.
+## Building the report and slides
+- **Report:** compile `report/main.tex` with pdfLaTeX + BibTeX (it reads figures from `results/figures/` and tables from `report/tables/`).
+- **Slides:** `python slides/generate_slides.py` (needs `matplotlib` and `Pillow`).
+
+## Noise model
+The noise model is selected by `cfg.alpha_c` in `matlab/config/default_config.m`: `0` selects Laplacian noise (used for all results here); a value in (0, 2] selects Symmetric Alpha-Stable noise with that exponent. An earlier version of this study used SαS noise with α = 1.5; it is available in the repository history. (Some file names, such as `sas_rnd.m`, date from that version but handle both noise models.)
+
+## Optimizer notes
+- For each candidate perturbation, the attack success rate is measured by simulating the receiver (300 trials, common random numbers).
+- Search: radial scan from 0 to 6A with bisection along several directions, then Nelder–Mead refinement.
+- Every result is verified on 1500 fresh trials; if it falls below 90%, the perturbation is enlarged and verified again on another fresh batch.
+- GLRT and ALRT points are optimized a second time from neighbouring solutions, keeping the lowest verified energy.

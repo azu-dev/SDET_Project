@@ -151,7 +151,7 @@ Fig.~\ref{fig:baseline} confirms that all four receivers work correctly without 
     \label{fig:baseline}
 \end{figure}
 
-\subsection{Experiment 1: Effect of Observation Length $N$}
+\subsection{Experiment 1: Effect of Observation Length \texorpdfstring{$N$}{N}}
 Table~\ref{tab:exp1} and Fig.~\ref{fig:exp1_N} show:
 \begin{itemize}
     \item \textbf{ML-LRT is the easiest to fool}: $E_{\min}$ falls from $0.324$ ($N = 16$) to $0.217$ ($N = 512$). With more samples, even a small shift per symbol accumulates enough evidence for QPSK.
@@ -247,7 +247,7 @@ Fig.~\ref{fig:constellation} shows the optimal perturbations at $5$~dB. ML-LRT a
     \label{fig:constellation}
 \end{figure}
 
-\section{Theory: Minimum Energy as $N \to \infty$}
+\section{Theory: Minimum Energy as \texorpdfstring{$N \to \infty$}{N to infinity}}
 \label{sec:theory}
 The simulations measure the ASR in~\eqref{eq:opt} by running the receivers. Here we replace that constraint with explicit conditions that hold as $N \to \infty$, giving one optimization problem per receiver (derivations in the Appendix). Let the attack move $+A$ to $c$ and $-A$ to $-c$, and let $\mu_L(c)$ and $V_L(c)$ be the mean and variance of the per-sample evidence $Z = \log\frac{p_Q(c+W)}{p_B(c+W)}$; with Laplacian noise these are sums of one-dimensional integrals.
 \begin{itemize}
