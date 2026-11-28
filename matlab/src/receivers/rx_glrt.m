@@ -18,7 +18,7 @@ function [dec, L_glrt] = rx_glrt(Y, alpha_c, gamma_c, glrt_cfg)
     for ia = 1:numel(A_grid)
         A_val = A_grid(ia);
         for ip = 1:numel(phi_B_grid)
-            [log_pB, ~] = log_likelihood_hypotheses(Y, A_val, phi_B_grid(ip), alpha_c, gamma_c);
+            [log_pB, ~] = log_likelihood_hypotheses(Y, A_val, phi_B_grid(ip), alpha_c, gamma_c, 'B');
             max_logL_B = max(max_logL_B, sum(log_pB, 1));
         end
     end
@@ -27,7 +27,7 @@ function [dec, L_glrt] = rx_glrt(Y, alpha_c, gamma_c, glrt_cfg)
     for ia = 1:numel(A_grid)
         A_val = A_grid(ia);
         for ip = 1:numel(phi_Q_grid)
-            [~, log_pQ] = log_likelihood_hypotheses(Y, A_val, phi_Q_grid(ip), alpha_c, gamma_c);
+            [~, log_pQ] = log_likelihood_hypotheses(Y, A_val, phi_Q_grid(ip), alpha_c, gamma_c, 'Q');
             max_logL_Q = max(max_logL_Q, sum(log_pQ, 1));
         end
     end

@@ -147,10 +147,11 @@ def main():
         ax.text(6.65, 5.15, 'subject to   P(Receiver i declares QPSK | H_B, δ_+, δ_-) ≥ η = 0.90',
                 color=ORANGE, fontsize=15, fontweight='bold', ha='center')
         add_bullets(ax, 0.6, 4.15, [
-            'Two-Stage Solver (MATLAB): Coarse radial scan + bisection on 6 directions, then 4D Nelder-Mead.',
-            'Common Random Numbers (CRN) stabilize Monte Carlo optimization (M_opt = 300, M_eval = 1500).',
+            'Solver: radial scan (0 to 6A) + bisection on 6 directions and neighbour solutions, then 4D Nelder-Mead.',
+            'CRN for optimization (M_opt = 300); independent check (M_eval = 1500), re-verified if ASR < 0.90.',
             'Experiment 1 (N Sweep): Fix SNR_nom = 5 dB, α_c = 1.5; sweep N ∈ {16, 32, 64, 128, 256, 512}.',
-            'Experiment 2 (SNR Sweep): Fix N = 64, α_c = 1.5; sweep SNR_nom ∈ {-5, 0, 5, 10, 15, 20} dB.'
+            'Experiment 2 (SNR Sweep): Fix N = 64, α_c = 1.5; sweep SNR_nom ∈ {-5, 0, 5, 10, 15, 20} dB.',
+            'Experiment 3 (Low SNR): GLRT & ALRT at -5 dB with N ∈ {64, 128, 256}.'
         ], fontsize=14, dy=0.65)
         pdf.savefig(fig)
         plt.close(fig)
@@ -168,8 +169,8 @@ def main():
         fig, ax = new_slide('6. Experiment 1: Effect of Observation Length N', 7)
         add_image(ax, 'fig2_emin_vs_N.png', [0.04, 0.26, 0.45, 0.56])
         add_image(ax, 'fig3_sprt_nstop_vs_N.png', [0.51, 0.26, 0.45, 0.56])
-        ax.text(0.6, 1.38, '• ML-LRT E_min drops steadily from 0.367 (N=16) to 0.233 (N=512); GLRT/ALRT stay ~35–70% higher.\n'
-                           '• SPRT plateaus for N ≥ 32 because its stopping length saturates at E[N_stop] ≈ 11–12 samples.',
+        ax.text(0.6, 1.38, '• ML-LRT E_min drops from ≈0.37 (N=16) to ≈0.23 (N=512), like E_∞ + b/√N; GLRT/ALRT need ~30–70% more.\n'
+                           '• SPRT plateaus for N ≥ 32: it stops after ≈11–12 samples, and Wald\'s condition does not involve N.',
                 color='#1A202C', fontsize=13.5, va='top', linespacing=1.45)
         pdf.savefig(fig)
         plt.close(fig)
@@ -179,10 +180,10 @@ def main():
         add_image(ax, 'fig4_emin_vs_snr.png', [0.04, 0.14, 0.48, 0.70])
         add_bullets(ax, 7.1, 5.7, [
             'Higher SNR shrinks noise scale γ_c,\nlowering E_min across all receivers.',
-            'ML-LRT: 0.688 (-5 dB) → 0.124 (20 dB).',
-            'SPRT: 0.713 (-5 dB) → 0.157 (20 dB);\nE[N_stop] drops from 62.1 to 4.1.',
-            'GLRT & ALRT are infeasible at -5 dB\nunder a 2-point memoryless attack.',
-            'For SNR ≥ 0 dB, GLRT/ALRT remain\nconsistently harder to fool than ML-LRT.'
+            'ML-LRT: ≈0.69 (-5 dB) → ≈0.12 (20 dB).\nSPRT: ≈0.71 → ≈0.16; E[N_stop] 62 → 4.',
+            'GLRT & ALRT: no attack reaches 90%\nat -5 dB with N = 64 ...',
+            '... but the same attack works with\nmore samples (Experiment 3): low SNR\nslows the attacker, it does not stop it.',
+            'For SNR ≥ 0 dB, GLRT/ALRT are always\nharder to fool (> 2x ML-LRT at 20 dB).'
         ], fontsize=13.5, dy=0.88)
         pdf.savefig(fig)
         plt.close(fig)
@@ -194,7 +195,7 @@ def main():
             'ML-LRT assumes known phase φ = 0:\nAttacker uses antipodal rotation\n(+A → Ae^{jπ/4}, -A → Ae^{-j3π/4}).',
             'GLRT & ALRT are phase-invariant:\nAny antipodal rotation still fits BPSK!',
             'To fool GLRT/ALRT, the attacker must\nbreak antipodal symmetry by shifting\nboth symbols in +Q.',
-            'This symmetry-breaking requirement\nexplains the 25%–70% energy penalty.'
+            'This symmetry-breaking requirement\nexplains their extra energy cost.'
         ], fontsize=13.8, dy=1.05)
         pdf.savefig(fig)
         plt.close(fig)
@@ -205,9 +206,10 @@ def main():
             'ML-LRT is the most vulnerable receiver; E_min decreases monotonically with both N and SNR_nom.',
             'Parameter uncertainty (GLRT, ALRT) provides natural robustness via phase invariance.',
             'SPRT limits the attacker\'s N-advantage through early stopping (E[N_stop] ≈ 12 at 5 dB).',
-            'Heavy-tailed SαS noise at low SNR (-5 dB) blocks 2-point memoryless attacks on GLRT/ALRT.',
+            'Simple theory (CLT, Wald, large-N KL limit) predicts ML-LRT E_min within a few % and explains SPRT and GLRT/ALRT.',
+            'At -5 dB, GLRT/ALRT resist only because N = 64 is too few samples; with more data the attack succeeds.',
             'Future Work: Vary α_c ∈ (1, 2], test 16-QAM/64-QAM, and explore 4-point sequence attacks.'
-        ], fontsize=14, dy=0.72)
+        ], fontsize=13.5, dy=0.66)
         ax.add_patch(patches.FancyBboxPatch((0.6, 0.95), 12.1, 0.9, boxstyle='round,pad=0.1',
                                             facecolor=LIGHT_BG, edgecolor=BLUE, linewidth=1.5))
         ax.text(6.65, 1.4, 'Public GitHub Repository:  https://github.com/azu-dev/SDET_Project',

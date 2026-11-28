@@ -13,7 +13,11 @@ function plot_exp1_emin_vs_N(cfg)
     try theme(fig1, 'light'); catch, end
     hold on; grid on; box on;
     for ir = 1:numel(exp1.rx_names)
-        plot(exp1.N_list, exp1.E_min(ir, :), ...
+        y_vals = exp1.E_min(ir, :);
+        if isfield(exp1, 'feasible')
+            y_vals(~exp1.feasible(ir, :)) = NaN;
+        end
+        plot(exp1.N_list, y_vals, ...
             'Color', colors{ir}, 'Marker', markers{ir}, 'LineStyle', styles{ir}, ...
             'LineWidth', 1.6, 'MarkerSize', 5.5, 'DisplayName', exp1.rx_names{ir});
     end

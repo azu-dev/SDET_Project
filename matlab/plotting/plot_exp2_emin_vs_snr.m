@@ -13,7 +13,11 @@ function plot_exp2_emin_vs_snr(cfg)
     hold on; grid on; box on;
     for ir = 1:numel(exp2.rx_names)
         y_vals = exp2.E_min(ir, :);
-        % Mask infeasible points (e.g., GLRT/ALRT at -5 dB where ASR < 0.80)
+        % Mask points where no feasible perturbation was found
+        % (e.g., GLRT/ALRT at -5 dB with N = 64)
+        if isfield(exp2, 'feasible')
+            y_vals(~exp2.feasible(ir, :)) = NaN;
+        end
         y_vals(exp2.asr_eval(ir, :) < 0.80) = NaN;
         plot(exp2.snr_list, y_vals, ...
             'Color', colors{ir}, 'Marker', markers{ir}, 'LineStyle', styles{ir}, ...

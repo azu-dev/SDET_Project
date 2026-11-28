@@ -11,8 +11,9 @@ This repository contains the MATLAB simulation framework, plotting scripts, IEEE
 ## Project Structure
 - `matlab/config/` — Simulation and optimization parameters (`default_config.m`).
 - `matlab/src/` — $S\alpha S$ noise generator/PDF, signal models, four receivers, and perturbation optimizer.
-- `matlab/experiments/` — Baseline validation, $N$-sweep, and $\mathrm{SNR}_{\mathrm{nom}}$-sweep scripts.
-- `matlab/plotting/` — Publication-quality MATLAB plotting scripts.
+- `matlab/experiments/` — Baseline validation, $N$-sweep, $\mathrm{SNR}_{\mathrm{nom}}$-sweep, and low-SNR $N$-sweep (Experiment 3) scripts, plus `rerun_fixes.m`.
+- `matlab/theory/` — `run_theory.m`: analytical predictions of $E_{\min}$ (ML-LRT, SPRT, GLRT/ALRT large-$N$ floor) without receiver Monte Carlo.
+- `matlab/plotting/` — Publication-quality MATLAB plotting scripts and `export_tables.m`, which writes the report's table rows to `report/tables/`.
 - `results/` — Saved `.mat` experiment outputs and exported `.png`/`.pdf` figures.
 - `report/` — IEEE Conference template LaTeX report (`main.tex`, `references.bib`).
 - `slides/` — Presentation slide deck (`SDET_Presentation.pdf`).
@@ -21,6 +22,16 @@ This repository contains the MATLAB simulation framework, plotting scripts, IEEE
 ```matlab
 cd matlab
 startup
-run_all_experiments   % Runs baseline validation, Experiment 1 (N sweep), Experiment 2 (SNR sweep)
-plot_all_figures      % Generates all figures in ../results/figures/
+run_all_experiments   % Baseline validation, Experiment 1 (N sweep), Experiment 2 (SNR sweep), Experiment 3 (low SNR, larger N)
+run_theory            % Analytical predictions (saved to ../results/theory.mat)
+plot_all_figures      % Figures in ../results/figures/ and table rows in ../report/tables/
 ```
+
+### Updating existing results
+`rerun_fixes.m` re-optimizes only the points in the saved results that need it (verified ASR below the target, an old "not found" placeholder, or an energy spike above both neighbours), using fresh seeds and the fixed optimizer. Run it, then `run_exp3_lowsnr_N` and `plot_all_figures`, and recompile the report.
+
+### Optimizer notes
+- The radial scan covers the full range 0 to 6A (an earlier version capped it at 2.5A).
+- Solutions at neighbouring sweep points are used as extra starting directions.
+- If the independent check falls below the target ASR, the perturbation is enlarged along the same direction and re-verified on a second fresh batch.
+- Points where no feasible perturbation is found are stored with `feasible = false` and `E_min = NaN`.
