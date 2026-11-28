@@ -22,7 +22,7 @@ function [dec, L_alrt] = rx_alrt(Y, alpha_c, gamma_c, alrt_cfg)
         wA = log(A_weights(ia));
         for ip = 1:numel(phi_B_grid)
             idx = idx + 1;
-            [log_pB, ~] = log_likelihood_hypotheses(Y, A_grid(ia), phi_B_grid(ip), alpha_c, gamma_c);
+            [log_pB, ~] = log_likelihood_hypotheses(Y, A_grid(ia), phi_B_grid(ip), alpha_c, gamma_c, 'B');
             log_terms_B(idx, :) = sum(log_pB, 1) + wA - log(numel(phi_B_grid));
         end
     end
@@ -33,7 +33,7 @@ function [dec, L_alrt] = rx_alrt(Y, alpha_c, gamma_c, alrt_cfg)
         wA = log(A_weights(ia));
         for ip = 1:numel(phi_Q_grid)
             idx = idx + 1;
-            [~, log_pQ] = log_likelihood_hypotheses(Y, A_grid(ia), phi_Q_grid(ip), alpha_c, gamma_c);
+            [~, log_pQ] = log_likelihood_hypotheses(Y, A_grid(ia), phi_Q_grid(ip), alpha_c, gamma_c, 'Q');
             log_terms_Q(idx, :) = sum(log_pQ, 1) + wA - log(numel(phi_Q_grid));
         end
     end

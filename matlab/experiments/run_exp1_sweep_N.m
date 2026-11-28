@@ -16,6 +16,8 @@ function exp1 = run_exp1_sweep_N(cfg)
     sprt_nstop  = zeros(1, n_N);
     delta_pos   = complex(zeros(n_rx, n_N));
     delta_neg   = complex(zeros(n_rx, n_N));
+    feasible    = true(n_rx, n_N);
+    repaired    = false(n_rx, n_N);
 
     fprintf('=== Experiment 1: Sweep N (SNR_nom=%.1f dB, alpha_c=%.2f, eta=%.2f) ===\n', ...
         snr_db, cfg.alpha_c, cfg.eta);
@@ -31,6 +33,8 @@ function exp1 = run_exp1_sweep_N(cfg)
             asr_eval(ir, iN)  = res.asr_eval;
             delta_pos(ir, iN) = res.delta_pos;
             delta_neg(ir, iN) = res.delta_neg;
+            feasible(ir, iN)  = res.feasible;
+            repaired(ir, iN)  = res.repaired;
             if strcmp(rx, 'SPRT')
                 sprt_nstop(iN) = res.mean_n_stop;
             end
@@ -50,6 +54,8 @@ function exp1 = run_exp1_sweep_N(cfg)
     exp1.sprt_nstop = sprt_nstop;
     exp1.delta_pos  = delta_pos;
     exp1.delta_neg  = delta_neg;
+    exp1.feasible   = feasible;
+    exp1.repaired   = repaired;
 
     save(fullfile(cfg.results_dir, 'exp1_sweep_N.mat'), 'exp1');
 end
