@@ -3,7 +3,7 @@
 This repository contains the MATLAB code, results, IEEE-format report and slides for our SDET project. We find the smallest perturbation energy an attacker needs to make a BPSK signal be classified as QPSK at least 90% of the time, for four likelihood-based Automatic Modulation Classification (AMC) receivers, with independent Laplacian noise on the in-phase and quadrature components.
 
 - **Report:** [`report/SDET_Report.pdf`](report/SDET_Report.pdf) (LaTeX source: `report/main.tex`)
-- **Slides:** [`slides/SDET_Presentation.pdf`](slides/SDET_Presentation.pdf)
+- **Slides (Beamer):** [`slides/SDET_Presentation.pdf`](slides/SDET_Presentation.pdf) (LaTeX source: `slides/SDET_Presentation.tex`)
 
 ## Receivers
 1. **ML-LRT**: fixed-sample likelihood ratio test with known amplitude and phase.
@@ -21,7 +21,7 @@ This repository contains the MATLAB code, results, IEEE-format report and slides
 | `matlab/plotting/` | Figure scripts and `export_tables.m` (writes the report's table rows to `report/tables/`) |
 | `results/` | Saved results (`.mat`), the run log (`run_log.txt`), and all figures (`figures/`) |
 | `report/` | IEEE conference report (`main.tex`, `references.bib`, compiled `SDET_Report.pdf`) |
-| `slides/` | Slide deck (`SDET_Presentation.pdf`) and the Python script that builds it |
+| `slides/` | Beamer slide deck (`SDET_Presentation.tex` and the compiled `SDET_Presentation.pdf`) |
 | `Guidelines/` | Course submission guidelines and IEEE template |
 
 ## How to run (MATLAB)
@@ -43,7 +43,7 @@ This single command runs every experiment and the N → ∞ theory, saves everyt
 
 ## Building the report and slides
 - **Report:** compile `report/main.tex` with pdfLaTeX + BibTeX (it reads figures from `results/figures/` and tables from `report/tables/`).
-- **Slides:** `python slides/generate_slides.py` (needs `matplotlib` and `Pillow`).
+- **Slides:** compile `slides/SDET_Presentation.tex` with pdfLaTeX (Beamer, Metropolis theme; it reads figures from `results/figures/`).
 
 ## Noise model
 The noise model is selected by `cfg.alpha_c` in `matlab/config/default_config.m`: `0` selects Laplacian noise (used for all results here); a value in (0, 2] selects Symmetric Alpha-Stable noise with that exponent. An earlier version of this study used SαS noise with α = 1.5; it is available in the repository history. (Some file names, such as `sas_rnd.m`, date from that version but handle both noise models.)

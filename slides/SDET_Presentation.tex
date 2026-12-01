@@ -1,0 +1,224 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle, numbering=fraction]{metropolis}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\graphicspath{{../results/figures/}}
+
+% Colours
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{accent}{HTML}{DD6B20}
+\definecolor{lightbg}{HTML}{EEF2F7}
+\setbeamercolor{frametitle}{bg=navy}
+\setbeamercolor{progress bar}{fg=accent}
+\setbeamercolor{title separator}{fg=accent}
+\setbeamercolor{alerted text}{fg=accent}
+
+\setlength{\leftmargini}{1.2em}
+\setbeamerfont{title}{size=\Large}
+\setbeamerfont{subtitle}{size=\normalsize}
+\newcommand{\figrow}[1]{\vspace{-0.4em}#1}
+
+\title{Minimum Adversarial Perturbation Energy Against Likelihood-Based AMC Receivers Under Laplacian Noise}
+\subtitle{Comparing ML-LRT, GLRT, ALRT and SPRT for targeted BPSK-to-QPSK misclassification}
+\author{SDET Project}
+\date{}
+\institute{\href{https://github.com/azu-dev/SDET_Project}{github.com/azu-dev/SDET\_Project}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\maketitle
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{Problem and System Model}
+\begin{block}{Research question}
+\small How much perturbation energy forces a likelihood-based receiver to call BPSK ``QPSK'' at least 90\% of the time under Laplacian noise, and how does it depend on the receiver, the sample count $N$ and the SNR?
+\end{block}
+\vspace{0.3em}
+\centering
+\begin{tikzpicture}[node distance=0.45cm,
+  box/.style={draw=navy, very thick, rounded corners, fill=lightbg, minimum width=2.7cm, minimum height=0.9cm, align=center, font=\footnotesize\bfseries, text=navy},
+  att/.style={box, draw=accent, text=accent}]
+\node[box] (tx) {BPSK Tx\\$X_k \in \{-A, +A\}$};
+\node[att, right=of tx] (at) {Attacker\\$X'_k = X_k + \delta(X_k)$};
+\node[box, right=of at] (ch) {Laplacian channel\\$Y_k = X'_k + W_k$};
+\node[box, right=of ch] (rx) {Receiver\\BPSK vs.\ QPSK};
+\draw[-{Latex[length=2.5mm]}, thick, gray] (tx) -- (at);
+\draw[-{Latex[length=2.5mm]}, thick, gray] (at) -- (ch);
+\draw[-{Latex[length=2.5mm]}, thick, gray] (ch) -- (rx);
+\end{tikzpicture}
+\vspace{0.1em}
+\raggedright
+\begin{itemize}\footnotesize
+  \item Attacker pushes $+A$ by $\delta_+$ and $-A$ by $\delta_-$; cost $E = \tfrac12|\delta_+|^2 + \tfrac12|\delta_-|^2$ per symbol.
+  \item Noise: independent I/Q Laplacian, $f(w) = \frac{1}{2b}e^{-|w|/b}$: heavier tails than Gaussian, finite variance.
+  \item $\mathrm{SNR} = 10\log_{10}\frac{A^2}{4b^2}$. The receiver's ``distance'' becomes city-block: $|\Delta y_I| + |\Delta y_Q|$.
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{Four Likelihood-Based Receivers}
+\centering\small
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Receiver} & \textbf{Knows} & \textbf{Decision rule} & \textbf{Cheapest attack} \\
+\midrule
+ML-LRT & $A$, $\phi = 0$ & $\sum_k \log\frac{p_Q}{p_B} > 0$ over $N$ samples & Rotate the pair $\approx 30^\circ$ \\
+GLRT & neither & Best fit over $5\,A \times 12\,\phi$ guesses & Both points up + inward \\
+ALRT & priors on $(A,\phi)$ & Average fit over the guesses & Both points up + inward \\
+SPRT & $A$, $\phi = 0$ & Running sum; stop at $\pm 4.6$, else sign & Rotate the pair \\
+\bottomrule
+\end{tabular}
+\vspace{1.2em}
+
+\raggedright
+\begin{alertblock}{Key difference}
+GLRT and ALRT search over $\phi$: a rotated BPSK pair still fits BPSK, so the attacker must break the antipodal symmetry.
+\end{alertblock}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{Finding the Minimum Energy \& Baseline Check}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{Optimization}
+\centering\small
+$\displaystyle\min\; E = \tfrac12\big(|\delta_+|^2 + |\delta_-|^2\big)$\\[0.2em]
+s.t.\ $\mathrm{ASR} = P(\text{QPSK}) \ge 0.90$
+\end{block}
+\footnotesize
+\begin{enumerate}
+  \item Radial scan + bisection on many directions
+  \item Nelder--Mead fine-tuning (same 300 trials)
+  \item Check on 1500 fresh trials
+  \item If below 90\%: enlarge and check again
+\end{enumerate}
+GLRT/ALRT: second pass from neighbouring solutions.\\[0.2em]
+\textbf{Exp 1:} $N = 16\ldots512$ at 5 dB.\;
+\textbf{Exp 2:} SNR $-5\ldots20$ dB, $N=64$.\;
+\textbf{Exp 3:} GLRT/ALRT, $-5$ dB, $N \le 512$.
+\end{column}
+\begin{column}{0.51\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig1_baseline_validation.png}\\
+\small No attack: $\ge 99.5\%$ accuracy for SNR $\ge 0$ dB.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}{Experiment 1: Effect of Observation Length $N$ (5 dB)}
+\centering
+\includegraphics[height=0.52\textheight]{fig2_emin_vs_N.png}\hfill
+\includegraphics[height=0.52\textheight]{fig3_sprt_nstop_vs_N.png}
+\raggedright
+\begin{itemize}\small
+  \item \textbf{ML-LRT}: $E_{\min}$ $0.32 \to 0.22$ as evidence piles up over more samples.
+  \item \textbf{GLRT/ALRT}: 15--24\% more than ML-LRT at $N = 16$, only $\approx$10--15\% more for $N \ge 64$.
+  \item \textbf{SPRT}: flat at $\approx 0.32$: it stops after $\approx 8$ samples, so for $N \ge 64$ it is the hardest to fool.
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 6
+\begin{frame}{Experiment 2: Effect of SNR ($N = 64$)}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\includegraphics[width=\linewidth]{fig4_emin_vs_snr.png}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+\begin{itemize}
+  \item Higher SNR $\Rightarrow$ sharper likelihoods $\Rightarrow$ smaller push needed.
+  \item ML-LRT $0.46 \to 0.15$; SPRT $0.48 \to 0.18$.
+  \item GLRT/ALRT: 7--28\% above ML-LRT (0--15 dB), $1.6$--$1.8\times$ at $-5$ dB.
+  \item \alert{Drop at 20 dB}: a $7.5^\circ$ rotation sits between the $15^\circ$-spaced BPSK phase guesses but near a QPSK guess.
+  \item Energy $(2\sin 3.75^\circ)^2 = 0.017$: the finite phase grid is a real weakness.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 7
+\begin{frame}{Experiment 3: Low SNR, More Samples ($-5$ dB)}
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$E_{\min}$ & $N = 64$ & $N = 128$ & $N = 256$ & $N = 512$ \\
+\midrule
+GLRT & 0.860 & 0.616 & 0.414 & 0.359 \\
+ALRT & 0.743 & 0.453 & 0.377 & 0.339 \\
+\bottomrule
+\end{tabular}
+\vspace{1.5em}
+
+\raggedright
+\begin{itemize}
+  \item At $-5$ dB, GLRT/ALRT are the most expensive receivers to attack ($1.6$--$1.8\times$ ML-LRT at $N = 64$).
+  \item More samples make the attack much cheaper: less than half the energy at $N = 512$.
+  \item Low SNR slows the attacker down; it does not make the attack impossible.
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 8
+\begin{frame}{Why GLRT \& ALRT Need a Different Attack}
+\begin{columns}[c]
+\begin{column}{0.45\textwidth}
+\centering
+\includegraphics[height=0.78\textheight]{fig5_constellation_attack.png}
+\end{column}
+\begin{column}{0.53\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{ML-LRT} assumes $\phi = 0$: rotating the pair $\approx 30^\circ$ toward the QPSK diagonals is enough.
+  \item \textbf{GLRT \& ALRT} search over $\phi$: a rotated pair still looks like BPSK.
+  \item So the attacker moves both symbols \textbf{up and slightly inward} ($\pm 0.78 + 0.48j$): they look like two neighbouring QPSK points.
+  \item Exception at 20 dB: a rotation that falls \emph{between} the phase guesses works.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
+\begin{frame}{Theory: Minimum Energy as $N \to \infty$}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\includegraphics[width=\linewidth]{fig6_emin_inf_vs_snr.png}
+\end{column}
+\begin{column}{0.50\textwidth}
+\footnotesize
+\begin{itemize}
+  \item \textbf{ML-LRT}: $\min |c-A|^2$ s.t.\ mean evidence $\mu(c) \ge 0$
+  \item \textbf{SPRT}: $\min |c-A|^2$ s.t.\ $2\mu/V \ge 0.478$ \;(no $N$!)
+  \item \textbf{GLRT/ALRT}: $\min E$ s.t.\ closer (KL) to the best-fit QPSK model than to best-fit BPSK
+  \item Floors lie just below the $N = 512$ simulations (5 dB: 0.19 / 0.22 / 0.22 vs.\ 0.22 / 0.24 / 0.25).
+  \item SPRT theory within 5\% of simulation (0--20 dB).
+  \item Predicts the phase-grid weakness: rotation costs only 0.015 at 20 dB.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 10
+\begin{frame}{Conclusions, Future Work \& Code}
+\begin{itemize}
+  \item \textbf{ML-LRT} is the most vulnerable receiver; $E_{\min}$ falls with both $N$ and SNR.
+  \item \textbf{GLRT/ALRT}: phase search gives modest protection: 15--24\% at $N = 16$, $\approx$10--15\% for $N \ge 64$.
+  \item \textbf{SPRT}: early stopping removes the attacker's $N$-advantage; hardest to fool for $N \ge 64$.
+  \item \textbf{Low SNR} slows the attack (needs more samples) rather than preventing it.
+  \item A coarse \textbf{phase grid} is a serious weakness at high SNR ($7.5^\circ$ rotation, $E = 0.017$).
+  \item The $N \to \infty$ theory explains all trends. Future: finer phase search, other noise, 16/64-QAM.
+\end{itemize}
+\vspace{0.6em}
+\begin{block}{}
+\centering\textbf{Public GitHub repository:} \url{https://github.com/azu-dev/SDET_Project}
+\end{block}
+\end{frame}
+
+\end{document}
